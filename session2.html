@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 2: Image Processing &amp; Object Detection — CV Workshop Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans Thai', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; font-size: 15px;
+    }
+    code, pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .nav-link:hover { background: var(--bg); color: var(--text); text-decoration: none; }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); flex-shrink: 0; }
+    .lang-btn { border: none; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 600; font-family: inherit; color: var(--text-muted); cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #FFF; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    .page-header {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 32px; margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--primary); background: var(--primary-soft); border: 1px solid #BAE6FD;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .page-header h1 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); max-width: 780px; }
+    .toc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .toc-pill { font-size: 12.5px; font-weight: 500; color: var(--text-muted); background: var(--bg); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px; }
+    .toc-pill:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; margin-bottom: 22px; }
+    .section-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); text-transform: uppercase; margin-bottom: 4px; }
+    .section h2 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .section h3 { font-size: 16px; font-weight: 700; margin: 18px 0 8px; }
+    .section p { color: var(--text-muted); margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+    .subcard h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .subcard p, .subcard li { font-size: 13.5px; color: var(--text-muted); }
+    .subcard ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .code-wrap { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); border: 1px solid #1E293B; overflow: hidden; margin: 12px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #1E293B; border-bottom: 1px solid #334155; font-size: 12px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .copy-btn { background: #334155; color: #F8FAFC; border: 1px solid #475569; padding: 3px 10px; border-radius: 4px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    pre.code-body { padding: 14px 16px; overflow-x: auto; font-size: 12.6px; line-height: 1.6; }
+
+    /* Pipeline Sandbox */
+    .sim-box { border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); padding: 20px; margin-top: 14px; }
+    .sim-top-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted);
+      padding: 6px 11px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .sandbox-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    .canvas-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+    #pipelineCanvas { width: 100%; height: auto; display: block; border: 1px solid var(--border-strong); background: #0F172A; }
+    .canvas-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); }
+    .stat-pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 4px; }
+    .controls-panel { display: grid; gap: 12px; }
+    .control-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .control-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .control-val { font-family: 'JetBrains Mono', monospace; color: var(--primary); font-size: 12.5px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .check-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.8px; color: var(--text-muted); }
+    .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .flow-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; margin: 12px 0;
+    }
+    .flow-node { background: var(--surface); border: 1px solid #BAE6FD; color: var(--primary); padding: 4px 10px; border-radius: 4px; font-weight: 600; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: inherit; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-primary:hover { background: #0369A1; color: #FFF; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 13px; color: var(--text-subtle); }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .sandbox-grid { grid-template-columns: 1fr; }
+      .section { padding: 20px 18px; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span>CV Workshop Series</span>
+      </a>
+      <nav class="nav-links" aria-label="Course Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">หน้าหลัก</a>
+        <a href="session1.html" class="nav-link" data-i18n="nav_s1">Session 1</a>
+        <a href="session2.html" class="nav-link active" data-i18n="nav_s2">Session 2</a>
+        <a href="session3.html" class="nav-link" data-i18n="nav_s3">Session 3</a>
+        <a href="session4.html" class="nav-link" data-i18n="nav_s4">Session 4</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="page-header">
+      <span class="badge">SESSION 2 OF 4</span>
+      <h1 data-i18n="page_title">การประมวลผลภาพและการตรวจจับวัตถุ (Image Processing &amp; Object Detection)</h1>
+      <p data-i18n="page_sub">เรียนรู้ระบบพิกัดและการวาดกราฟิกใน OpenCV กระบวนการ GaussianBlur, Thresholding, THRESH_OTSU, Canny Edge Detection, Contours, ระบบตรวจจับการเคลื่อนไหว (Motion Detection) และ Haar Cascade Face Detection</p>
+      <div class="toc-bar">
+        <a href="#drawing" class="toc-pill" data-i18n="toc_1">1. Drawing &amp; Coordinates</a>
+        <a href="#sandbox" class="toc-pill" data-i18n="toc_2">2. Pipeline Sandbox (Interactive)</a>
+        <a href="#motion" class="toc-pill" data-i18n="toc_3">3. Motion Detection (CCTV)</a>
+        <a href="#haar" class="toc-pill" data-i18n="toc_4">4. Haar Cascade Face Detection</a>
+        <a href="#labs" class="toc-pill" data-i18n="toc_5">5. Lab Solutions</a>
+      </div>
+    </header>
+
+    <!-- Part 1: Drawing & Coordinates -->
+    <section class="section" id="drawing">
+      <div class="section-kicker">PART 1 — DRAWING &amp; COORDINATE SYSTEM</div>
+      <h2 data-i18n="p1_h2">ระบบพิกัด OpenCV และการวาดกราฟิกบนภาพ</h2>
+      <p data-i18n="p1_p1">จุดเริ่มต้น (0, 0) ใน OpenCV อยู่ที่มุมบนซ้ายของภาพ แกน X เพิ่มค่าไปทางขวา (Width) และแกน Y เพิ่มค่าลงด้านล่าง (Height) ฟังก์ชันวาดกราฟิกใช้พิกัด (x, y) และระบบสี BGR เช่น สีเขียว (0, 255, 0) สีแดง (0, 0, 255) และกำหนด thickness = -1 เพื่อเติมสีเต็มรูปทรง</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_fn">ฟังก์ชัน</th>
+              <th>Syntax</th>
+              <th data-i18n="th_use">การใช้งานหลัก</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>cv2.line()</code></td><td><code>cv2.line(img, pt1, pt2, color, thickness)</code></td><td data-i18n="fn_line">วาดเส้นตรงจากจุด (x1, y1) ไปยัง (x2, y2)</td></tr>
+            <tr><td><code>cv2.rectangle()</code></td><td><code>cv2.rectangle(img, pt1, pt2, color, thickness)</code></td><td data-i18n="fn_rect">วาดกรอบสี่เหลี่ยม Bounding Box (-1 = เติมสีเต็ม)</td></tr>
+            <tr><td><code>cv2.circle()</code></td><td><code>cv2.circle(img, center, radius, color, thickness)</code></td><td data-i18n="fn_circ">วาดวงกลมจากจุดศูนย์กลางและรัศมี (ใช้ LINE_AA ให้ขอบเรียบ)</td></tr>
+            <tr><td><code>cv2.putText()</code></td><td><code>cv2.putText(img, text, org, font, scale, color, thickness)</code></td><td data-i18n="fn_text">ใส่ข้อความ Label โดย org คือมุมล่างซ้ายของข้อความ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part 2: Core Image Processing + Interactive Pipeline Sandbox -->
+    <section class="section" id="sandbox">
+      <div class="section-kicker">PART 2 — CORE IMAGE PROCESSING &amp; INTERACTIVE SANDBOX</div>
+      <h2 data-i18n="p2_h2">Image Processing Pipeline Sandbox (ทดลองปรับพารามิเตอร์แบบ Real-time)</h2>
+      <p data-i18n="p2_p1">ทดลองปรับค่า Kernel Size ของ GaussianBlur, ค่า Threshold (0–255) หรือเปิดใช้ THRESH_OTSU อัตโนมัติ, ค่า minVal / maxVal ของ Canny Edge Detection และการกรองขนาดพื้นที่ contourArea เพื่อดูผลการวาด boundingRect บน Canvas ทันที</p>
+
+      <div class="sim-box">
+        <div class="sim-top-bar">
+          <div class="btn-group" id="sceneBtns">
+            <button type="button" class="pill-btn active" data-scene="shapes" data-i18n="sc_shapes">ฉาก: รูปทรง + Noise</button>
+            <button type="button" class="pill-btn" data-scene="plate" data-i18n="sc_plate">ฉาก: ป้ายทะเบียน</button>
+            <button type="button" class="pill-btn" data-scene="cctv" data-i18n="sc_cctv">ฉาก: ห้อง CCTV</button>
+          </div>
+          <div class="btn-group" id="stageBtns">
+            <button type="button" class="pill-btn" data-stage="original" data-i18n="st_orig">Original</button>
+            <button type="button" class="pill-btn" data-stage="gray" data-i18n="st_gray">Grayscale</button>
+            <button type="button" class="pill-btn" data-stage="blur" data-i18n="st_blur">GaussianBlur</button>
+            <button type="button" class="pill-btn" data-stage="thresh" data-i18n="st_thresh">Threshold</button>
+            <button type="button" class="pill-btn" data-stage="canny" data-i18n="st_canny">Canny Edge</button>
+            <button type="button" class="pill-btn active" data-stage="contours" data-i18n="st_cnt">Contours + Box</button>
+          </div>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="canvas-card">
+            <canvas id="pipelineCanvas" width="420" height="280"></canvas>
+            <div class="canvas-stats">
+              <span class="stat-pill" id="statStage">Stage: Contours + boundingRect</span>
+              <span class="stat-pill" id="statOtsu">Otsu T: 127</span>
+              <span class="stat-pill" id="statCount">Detected Objects: 0</span>
+            </div>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-head">
+                <span data-i18n="ctrl_blur">1. GaussianBlur Kernel Size (เลขคี่)</span>
+                <span class="control-val" id="valBlur">(5, 5)</span>
+              </div>
+              <input type="range" id="slBlur" min="1" max="9" step="2" value="5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <span data-i18n="ctrl_thresh">2. Threshold (0–255)</span>
+                <span class="control-val" id="valThresh">127</span>
+              </div>
+              <input type="range" id="slThresh" min="0" max="255" step="1" value="127" />
+              <div class="check-row">
+                <label><input type="checkbox" id="chkOtsu" checked /> <code>cv2.THRESH_OTSU</code></label>
+                <label><input type="checkbox" id="chkInv" /> <code>cv2.THRESH_BINARY_INV</code></label>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <span data-i18n="ctrl_canny">3. Canny Edge (minVal / maxVal)</span>
+                <span class="control-val" id="valCanny">50 / 150</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <div style="font-size:11.5px;color:var(--text-subtle);">minVal</div>
+                  <input type="range" id="slCannyMin" min="10" max="180" step="5" value="50" />
+                </div>
+                <div>
+                  <div style="font-size:11.5px;color:var(--text-subtle);">maxVal</div>
+                  <input type="range" id="slCannyMax" min="30" max="250" step="5" value="150" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <span data-i18n="ctrl_area">4. Min contourArea Filter (px&sup2;)</span>
+                <span class="control-val" id="valArea">350 px&sup2;</span>
+              </div>
+              <input type="range" id="slArea" min="30" max="2500" step="10" value="350" />
+            </div>
+          </div>
+        </div>
+
+        <div class="code-wrap" style="margin-top:16px;">
+          <div class="code-header">
+            <span data-i18n="live_code_h">Generated OpenCV Pipeline Code (Live Sync)</span>
+            <button type="button" class="copy-btn" id="copy-live-code" data-i18n="btn_copy">คัดลอกโค้ด</button>
+          </div>
+          <pre class="code-body" id="livePipelineCode"></pre>
+        </div>
+      </div>
+
+      <h3 data-i18n="canny_steps_h">หลักการทำงาน 4 ขั้นตอนของ Canny และโหมด findContours</h3>
+      <div class="grid-2">
+        <div class="subcard">
+          <h4>Canny Edge Detection (4 Stages)</h4>
+          <ul>
+            <li data-i18n="cn_1">1. Gaussian Blur — ลดสัญญาณรบกวนก่อนคำนวณขอบ</li>
+            <li data-i18n="cn_2">2. Gradient Calculation — ใช้ Sobel Filter หาความชันแกน X และ Y</li>
+            <li data-i18n="cn_3">3. Non-Maximum Suppression — ทำให้เส้นขอบบางลงเหลือจุดสูงสุดเฉพาะที่</li>
+            <li data-i18n="cn_4">4. Hysteresis Thresholding — คัดขอบด้วย minVal / maxVal (แนะนำอัตราส่วน 1:2 หรือ 1:3)</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h4>cv2.findContours() Modes</h4>
+          <ul>
+            <li><code>cv2.RETR_EXTERNAL</code> — <span data-i18n="ct_1">ดึงเฉพาะเส้นขอบชั้นนอกสุด (แนะนำสำหรับนับวัตถุ)</span></li>
+            <li><code>cv2.RETR_LIST / RETR_TREE</code> — <span data-i18n="ct_2">ดึงทุกเส้นขอบ แบบไม่มีลำดับชั้น / พร้อมโครงสร้างแม่-ลูก</span></li>
+            <li><code>cv2.CHAIN_APPROX_SIMPLE</code> — <span data-i18n="ct_3">เก็บเฉพาะจุดมุมเพื่อประหยัดหน่วยความจำ</span></li>
+            <li><code>cv2.contourArea(c)</code> — <span data-i18n="ct_4">คำนวณพื้นที่ (px&sup2;) สำหรับกรอง Noise เล็กๆ ออก</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3: Motion Detection -->
+    <section class="section" id="motion">
+      <div class="section-kicker">PART 3 — MOTION DETECTION &amp; CCTV</div>
+      <h2 data-i18n="p3_h2">ระบบตรวจจับการเคลื่อนไหว (Frame Differencing)</h2>
+      <p data-i18n="p3_p1">หลักการคือเปรียบเทียบภาพเฟรมปัจจุบันกับเฟรมอ้างอิง (Reference Frame) ด้วยฟังก์ชัน cv2.absdiff(ref_gray, gray) ซึ่งคืนค่าสัมบูรณ์ |Frame1 - Frame2| โดยไม่มีปัญหา uint8 underflow จากนั้นแปลงเป็น Binary ขยายพื้นที่ด้วย dilate และกรองขนาดด้วย contourArea</p>
+
+      <div class="flow-strip">
+        <span class="flow-node">Frame</span><span>-&gt;</span>
+        <span class="flow-node">Grayscale</span><span>-&gt;</span>
+        <span class="flow-node">GaussianBlur (21,21)</span><span>-&gt;</span>
+        <span class="flow-node">cv2.absdiff()</span><span>-&gt;</span>
+        <span class="flow-node">threshold(30)</span><span>-&gt;</span>
+        <span class="flow-node">dilate(iter=2)</span><span>-&gt;</span>
+        <span class="flow-node">findContours()</span><span>-&gt;</span>
+        <span class="flow-node">contourArea &gt; 500</span><span>-&gt;</span>
+        <span class="flow-node">boundingRect()</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="subcard">
+          <h4>Static vs Running Average</h4>
+          <p data-i18n="mot_1">งานกล้อง CCTV กลางแจ้งที่แสงเปลี่ยนตลอดวัน ควรใช้ cv2.accumulateWeighted(gray, avg_float, 0.05) แทนภาพอ้างอิงนิ่ง</p>
+        </div>
+        <div class="subcard">
+          <h4>Dilate vs Erode</h4>
+          <p data-i18n="mot_2">Dilate ขยายพื้นที่สีขาวเพื่อเชื่อมช่องว่าง ส่วน Erode หดพื้นที่ขาวเพื่อลบจุดรบกวน (Opening = Erode -&gt; Dilate)</p>
+        </div>
+        <div class="subcard">
+          <h4>RTSP &amp; Alert Cooldown</h4>
+          <p data-i18n="mot_3">เชื่อมต่อกล้อง CCTV ผ่าน rtsp://user:pass@ip:554/stream พร้อมระบบ reconnect และตัวหน่วงเวลา COOLDOWN ป้องกันแจ้งเตือนซ้ำ</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 4: Haar Cascade -->
+    <section class="section" id="haar">
+      <div class="section-kicker">PART 4 — HAAR CASCADE CLASSIFIER</div>
+      <h2 data-i18n="p4_h2">การตรวจจับใบหน้าด้วย Haar Cascade (Viola-Jones Framework)</h2>
+      <p data-i18n="p4_p1">Haar Cascade ทำงานบนภาพ Grayscale โดยอาศัย Haar-like Features, Integral Image (คำนวณเร็วระดับ O(1)), AdaBoost และโครงสร้าง Cascade หลายชั้น ทำให้ทำงานแบบ Real-time บน CPU ได้โดยไม่ต้องใช้ GPU</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th data-i18n="th_rec">ค่าที่แนะนำ</th>
+              <th data-i18n="th_effect">ผลกระทบต่อการทำงาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>scaleFactor</code></td><td><code>1.1 - 1.2</code></td><td data-i18n="hr_sf">อัตราการย่อภาพแต่ละรอบ (1.1 = ย่อ 10%) ยิ่งใกล้ 1.0 ยิ่งละเอียดแต่ช้าลง</td></tr>
+            <tr><td><code>minNeighbors</code></td><td><code>5</code> (3–6)</td><td data-i18n="hr_mn">จำนวนกรอบซ้อนทับขั้นต่ำ ยิ่งสูงยิ่งลด False Positive ได้ดี</td></tr>
+            <tr><td><code>minSize</code></td><td><code>(30, 30)</code></td><td data-i18n="hr_ms">ขนาดใบหน้าเล็กสุดที่จะตรวจจับ ช่วยตัดสัญญาณรบกวนขนาดเล็ก</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part 5: Lab Solutions -->
+    <section class="section" id="labs">
+      <div class="section-kicker">PART 5 — LAB SOLUTIONS</div>
+      <h2 data-i18n="p5_h2">โค้ดเฉลยปฏิบัติการทั้ง 3 ข้อ (Session 2)</h2>
+      <div class="btn-group" style="margin-bottom:12px;">
+        <button type="button" class="pill-btn active" data-lab="lab1">Lab 1: Drawing &amp; Contours</button>
+        <button type="button" class="pill-btn" data-lab="lab2">Lab 2: Motion Detection</button>
+        <button type="button" class="pill-btn" data-lab="lab3">Lab 3: Face Detection</button>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span id="lab-filename">lab2_1_drawing_contours.py</span>
+          <button type="button" class="copy-btn" id="copy-lab-btn" data-i18n="btn_copy">คัดลอกโค้ด</button>
+        </div>
+        <pre class="code-body" id="lab-code"></pre>
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="session1.html" class="btn" data-i18n="prev_page">ย้อนกลับ: Session 1</a>
+      <a href="session3.html" class="btn btn-primary" data-i18n="next_page">ถัดไป: Session 3 (OCR &amp; MediaPipe)</a>
+    </div>
+  </main>
+
+  <footer>
+    <span data-i18n="footer_text">Computer Vision Workshop Series — Session 2: Image Processing &amp; Object Detection</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      th: {
+        nav_home: 'หน้าหลัก', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'การประมวลผลภาพและการตรวจจับวัตถุ (Image Processing & Object Detection)',
+        page_sub: 'เรียนรู้ระบบพิกัดและการวาดกราฟิกใน OpenCV กระบวนการ GaussianBlur, Thresholding, THRESH_OTSU, Canny Edge Detection, Contours, ระบบตรวจจับการเคลื่อนไหว (Motion Detection) และ Haar Cascade Face Detection',
+        toc_1: '1. Drawing & Coordinates', toc_2: '2. Pipeline Sandbox (Interactive)', toc_3: '3. Motion Detection (CCTV)', toc_4: '4. Haar Cascade Face Detection', toc_5: '5. Lab Solutions',
+        p1_h2: 'ระบบพิกัด OpenCV และการวาดกราฟิกบนภาพ',
+        p1_p1: 'จุดเริ่มต้น (0, 0) ใน OpenCV อยู่ที่มุมบนซ้ายของภาพ แกน X เพิ่มค่าไปทางขวา (Width) และแกน Y เพิ่มค่าลงด้านล่าง (Height) ฟังก์ชันวาดกราฟิกใช้พิกัด (x, y) และระบบสี BGR เช่น สีเขียว (0, 255, 0) สีแดง (0, 0, 255) และกำหนด thickness = -1 เพื่อเติมสีเต็มรูปทรง',
+        th_fn: 'ฟังก์ชัน', th_use: 'การใช้งานหลัก',
+        fn_line: 'วาดเส้นตรงจากจุด (x1, y1) ไปยัง (x2, y2)', fn_rect: 'วาดกรอบสี่เหลี่ยม Bounding Box (-1 = เติมสีเต็ม)',
+        fn_circ: 'วาดวงกลมจากจุดศูนย์กลางและรัศมี (ใช้ LINE_AA ให้ขอบเรียบ)', fn_text: 'ใส่ข้อความ Label โดย org คือมุมล่างซ้ายของข้อความ',
+        p2_h2: 'Image Processing Pipeline Sandbox (ทดลองปรับพารามิเตอร์แบบ Real-time)',
+        p2_p1: 'ทดลองปรับค่า Kernel Size ของ GaussianBlur, ค่า Threshold (0–255) หรือเปิดใช้ THRESH_OTSU อัตโนมัติ, ค่า minVal / maxVal ของ Canny Edge Detection และการกรองขนาดพื้นที่ contourArea เพื่อดูผลการวาด boundingRect บน Canvas ทันที',
+        sc_shapes: 'ฉาก: รูปทรง + Noise', sc_plate: 'ฉาก: ป้ายทะเบียน', sc_cctv: 'ฉาก: ห้อง CCTV',
+        st_orig: 'Original', st_gray: 'Grayscale', st_blur: 'GaussianBlur', st_thresh: 'Threshold', st_canny: 'Canny Edge', st_cnt: 'Contours + Box',
+        ctrl_blur: '1. GaussianBlur Kernel Size (เลขคี่)', ctrl_thresh: '2. Threshold (0–255)',
+        ctrl_canny: '3. Canny Edge (minVal / maxVal)', ctrl_area: '4. Min contourArea Filter (px²)',
+        live_code_h: 'โค้ด OpenCV ที่สร้างตามค่าปรับปัจจุบัน (Live Sync)',
+        canny_steps_h: 'หลักการทำงาน 4 ขั้นตอนของ Canny และโหมด findContours',
+        cn_1: '1. Gaussian Blur — ลดสัญญาณรบกวนก่อนคำนวณขอบ', cn_2: '2. Gradient Calculation — ใช้ Sobel Filter หาความชันแกน X และ Y',
+        cn_3: '3. Non-Maximum Suppression — ทำให้เส้นขอบบางลงเหลือจุดสูงสุดเฉพาะที่', cn_4: '4. Hysteresis Thresholding — คัดขอบด้วย minVal / maxVal (แนะนำอัตราส่วน 1:2 หรือ 1:3)',
+        ct_1: 'ดึงเฉพาะเส้นขอบชั้นนอกสุด (แนะนำสำหรับนับวัตถุ)', ct_2: 'ดึงทุกเส้นขอบ แบบไม่มีลำดับชั้น / พร้อมโครงสร้างแม่-ลูก',
+        ct_3: 'เก็บเฉพาะจุดมุมเพื่อประหยัดหน่วยความจำ', ct_4: 'คำนวณพื้นที่ (px²) สำหรับกรอง Noise เล็กๆ ออก',
+        p3_h2: 'ระบบตรวจจับการเคลื่อนไหว (Frame Differencing)',
+        p3_p1: 'หลักการคือเปรียบเทียบภาพเฟรมปัจจุบันกับเฟรมอ้างอิง (Reference Frame) ด้วยฟังก์ชัน cv2.absdiff(ref_gray, gray) ซึ่งคืนค่าสัมบูรณ์ |Frame1 - Frame2| โดยไม่มีปัญหา uint8 underflow จากนั้นแปลงเป็น Binary ขยายพื้นที่ด้วย dilate และกรองขนาดด้วย contourArea',
+        mot_1: 'งานกล้อง CCTV กลางแจ้งที่แสงเปลี่ยนตลอดวัน ควรใช้ cv2.accumulateWeighted(gray, avg_float, 0.05) แทนภาพอ้างอิงนิ่ง',
+        mot_2: 'Dilate ขยายพื้นที่สีขาวเพื่อเชื่อมช่องว่าง ส่วน Erode หดพื้นที่ขาวเพื่อลบจุดรบกวน (Opening = Erode -> Dilate)',
+        mot_3: 'เชื่อมต่อกล้อง CCTV ผ่าน rtsp://user:pass@ip:554/stream พร้อมระบบ reconnect และตัวหน่วงเวลา COOLDOWN ป้องกันแจ้งเตือนซ้ำ',
+        p4_h2: 'การตรวจจับใบหน้าด้วย Haar Cascade (Viola-Jones Framework)',
+        p4_p1: 'Haar Cascade ทำงานบนภาพ Grayscale โดยอาศัย Haar-like Features, Integral Image (คำนวณเร็วระดับ O(1)), AdaBoost และโครงสร้าง Cascade หลายชั้น ทำให้ทำงานแบบ Real-time บน CPU ได้โดยไม่ต้องใช้ GPU',
+        th_rec: 'ค่าที่แนะนำ', th_effect: 'ผลกระทบต่อการทำงาน',
+        hr_sf: 'อัตราการย่อภาพแต่ละรอบ (1.1 = ย่อ 10%) ยิ่งใกล้ 1.0 ยิ่งละเอียดแต่ช้าลง',
+        hr_mn: 'จำนวนกรอบซ้อนทับขั้นต่ำ ยิ่งสูงยิ่งลด False Positive ได้ดี',
+        hr_ms: 'ขนาดใบหน้าเล็กสุดที่จะตรวจจับ ช่วยตัดสัญญาณรบกวนขนาดเล็ก',
+        p5_h2: 'โค้ดเฉลยปฏิบัติการทั้ง 3 ข้อ (Session 2)',
+        btn_copy: 'คัดลอกโค้ด', btn_copied: 'คัดลอกแล้ว',
+        prev_page: 'ย้อนกลับ: Session 1', next_page: 'ถัดไป: Session 3 (OCR & MediaPipe)',
+        footer_text: 'Computer Vision Workshop Series — Session 2: Image Processing & Object Detection'
+      },
+      en: {
+        nav_home: 'Home', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Image Processing & Object Detection',
+        page_sub: 'Master OpenCV coordinate geometry and drawing, GaussianBlur, Thresholding with THRESH_OTSU, Canny Edge Detection, Contours, Frame Differencing Motion Detection, and Haar Cascade Face Detection.',
+        toc_1: '1. Drawing & Coordinates', toc_2: '2. Pipeline Sandbox (Interactive)', toc_3: '3. Motion Detection (CCTV)', toc_4: '4. Haar Cascade Face Detection', toc_5: '5. Lab Solutions',
+        p1_h2: 'OpenCV Coordinate System & Drawing Primitives',
+        p1_p1: 'Origin (0, 0) lies at the top-left corner; X increases rightward (Width) and Y increases downward (Height). Drawing functions use (x, y) coordinates and BGR tuples such as green (0, 255, 0) or red (0, 0, 255), with thickness = -1 for filled shapes.',
+        th_fn: 'Function', th_use: 'Primary Usage',
+        fn_line: 'Draw a straight line from (x1, y1) to (x2, y2)', fn_rect: 'Draw a bounding box (-1 fills the rectangle)',
+        fn_circ: 'Draw a circle by center and radius (use LINE_AA for smooth curves)', fn_text: 'Overlay text label where org is bottom-left corner',
+        p2_h2: 'Image Processing Pipeline Sandbox (Real-Time Parameter Tuning)',
+        p2_p1: 'Adjust GaussianBlur kernel size, Threshold (0-255) or automatic THRESH_OTSU, Canny minVal/maxVal, and contourArea filtering to see live boundingRect detection directly on the Canvas.',
+        sc_shapes: 'Scene: Shapes + Noise', sc_plate: 'Scene: License Plate', sc_cctv: 'Scene: CCTV Room',
+        st_orig: 'Original', st_gray: 'Grayscale', st_blur: 'GaussianBlur', st_thresh: 'Threshold', st_canny: 'Canny Edge', st_cnt: 'Contours + Box',
+        ctrl_blur: '1. GaussianBlur Kernel Size (Odd)', ctrl_thresh: '2. Threshold (0-255)',
+        ctrl_canny: '3. Canny Edge (minVal / maxVal)', ctrl_area: '4. Min contourArea Filter (px²)',
+        live_code_h: 'Generated OpenCV Pipeline Code (Live Sync)',
+        canny_steps_h: 'Canny 4-Stage Pipeline & findContours Modes',
+        cn_1: '1. Gaussian Blur — Smooth image noise before edge extraction', cn_2: '2. Gradient Calculation — Apply Sobel filters along X and Y axes',
+        cn_3: '3. Non-Maximum Suppression — Thin edges to local gradient maxima', cn_4: '4. Hysteresis Thresholding — Classify edges via minVal / maxVal (1:2 or 1:3 ratio)',
+        ct_1: 'Retrieve outermost contours only (recommended for object counting)', ct_2: 'Retrieve all contours flat / with full parent-child hierarchy',
+        ct_3: 'Compress segments to corner vertices to save memory', ct_4: 'Compute enclosed area (px²) to filter out small noise blobs',
+        p3_h2: 'Motion Detection (Frame Differencing)',
+        p3_p1: 'Compare the current frame against a reference background using cv2.absdiff(ref_gray, gray) to compute |Frame1 - Frame2| safely without uint8 underflow, then threshold, dilate, and filter contours by area.',
+        mot_1: 'For outdoor CCTV with changing lighting, use cv2.accumulateWeighted(gray, avg_float, 0.05) instead of a static reference.',
+        mot_2: 'Dilate expands white regions to close gaps; Erode shrinks white regions to remove speckles (Opening = Erode -> Dilate).',
+        mot_3: 'Connect IP cameras via rtsp://user:pass@ip:554/stream with automatic reconnect and COOLDOWN timers to prevent alert spam.',
+        p4_h2: 'Face Detection with Haar Cascade (Viola-Jones Framework)',
+        p4_p1: 'Haar Cascade operates on Grayscale frames using Haar-like Features, Integral Images (O(1) lookup), AdaBoost, and multi-stage cascades for fast real-time detection on CPU.',
+        th_rec: 'Recommended', th_effect: 'Behavior & Trade-off',
+        hr_sf: 'Image downscale factor per pass (1.1 = 10% reduction). Closer to 1.0 is more accurate but slower.',
+        hr_mn: 'Minimum overlapping detections required. Higher values reduce false positives.',
+        hr_ms: 'Minimum object window size to accept; filters out tiny false detections.',
+        p5_h2: 'Session 2 Complete Lab Solutions (Labs 1-3)',
+        btn_copy: 'Copy Code', btn_copied: 'Copied',
+        prev_page: 'Previous: Session 1', next_page: 'Next: Session 3 (OCR & MediaPipe)',
+        footer_text: 'Computer Vision Workshop Series — Session 2: Image Processing & Object Detection'
+      }
+    };
+
+    const LAB_CODE = {
+      lab1: {
+        file: 'lab2_1_drawing_contours.py',
+        code: `import cv2
+
+cap = cv2.VideoCapture(0)
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    # 1. Fixed ROI rectangle
+    cv2.rectangle(frame, (100, 100), (400, 300), (0, 255, 0), 2)
+
+    # 2. Grayscale + Canny Edge Detection
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, threshold1=100, threshold2=200)
+
+    # 3. Find and draw external contours
+    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(frame, contours, -1, (0, 0, 255), 2)
+
+    cv2.imshow('Original with Drawings & Contours', frame)
+    cv2.imshow('Canny Edges', edges)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      },
+      lab2: {
+        file: 'lab2_2_motion_detection.py',
+        code: `import cv2
+
+cap = cv2.VideoCapture(0)
+ret, prev_frame = cap.read()
+prev_gray = cv2.cvtColor(prev_frame, cv2.COLOR_BGR2GRAY)
+prev_gray = cv2.GaussianBlur(prev_gray, (21, 21), 0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    current_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    current_gray = cv2.GaussianBlur(current_gray, (21, 21), 0)
+
+    diff = cv2.absdiff(prev_gray, current_gray)
+    _, thresh = cv2.threshold(diff, 25, 255, cv2.THRESH_BINARY)
+    thresh = cv2.dilate(thresh, None, iterations=2)
+
+    contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for contour in contours:
+        if cv2.contourArea(contour) < 1000:
+            continue
+        x, y, w, h = cv2.boundingRect(contour)
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 255), 2)
+        cv2.putText(frame, 'Motion Detected!', (x, y - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 2)
+
+    cv2.imshow('Motion CCTV', frame)
+    cv2.imshow('Threshold (Motion Mask)', thresh)
+    prev_gray = current_gray.copy()
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      },
+      lab3: {
+        file: 'lab2_3_face_detection.py',
+        code: `import cv2
+
+face_cascade = cv2.CascadeClassifier(
+    cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+)
+eye_cascade = cv2.CascadeClassifier(
+    cv2.data.haarcascades + 'haarcascade_eye.xml'
+)
+
+cap = cv2.VideoCapture(0)
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    faces = face_cascade.detectMultiScale(
+        gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
+    )
+
+    for (x, y, w, h) in faces:
+        cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 255), 3)
+        cv2.putText(frame, 'Face Found', (x, y - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 255), 2)
+        roi_gray = gray[y:y+h, x:x+w]
+        roi_color = frame[y:y+h, x:x+w]
+        eyes = eye_cascade.detectMultiScale(roi_gray, 1.1, 3)
+        for (ex, ey, ew, eh) in eyes:
+            cv2.rectangle(roi_color, (ex, ey), (ex + ew, ey + eh), (255, 0, 0), 2)
+
+    cv2.imshow('Face Detection System', frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      }
+    };
+
+    let currentLang = 'th';
+    let currentLab = 'lab1';
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('cv_workshop_lang', lang); } catch (e) {}
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      const d = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n];
+      });
+    }
+    function setLab(key) {
+      currentLab = key;
+      document.querySelectorAll('[data-lab]').forEach(b => b.classList.toggle('active', b.dataset.lab === key));
+      document.getElementById('lab-filename').textContent = LAB_CODE[key].file;
+      document.getElementById('lab-code').textContent = LAB_CODE[key].code;
+    }
+    function copyText(text, btn) {
+      const done = () => {
+        btn.textContent = I18N[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].btn_copy; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); cb();
+    }
+
+    // === REAL PIXEL IMAGE PROCESSING PIPELINE SANDBOX ===
+    const W = 420, H = 280;
+    const canvas = document.getElementById('pipelineCanvas');
+    const ctx = canvas.getContext('2d');
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const offCtx = off.getContext('2d');
+
+    let activeScene = 'shapes';
+    let activeStage = 'contours';
+
+    function drawBaseScene(scene) {
+      offCtx.fillStyle = '#1E293B';
+      offCtx.fillRect(0, 0, W, H);
+      if (scene === 'shapes') {
+        offCtx.fillStyle = '#E2E8F0';
+        offCtx.fillRect(38, 45, 92, 76);
+        offCtx.fillStyle = '#38BDF8';
+        offCtx.beginPath(); offCtx.arc(215, 95, 44, 0, Math.PI * 2); offCtx.fill();
+        offCtx.fillStyle = '#F8FAFC';
+        offCtx.beginPath(); offCtx.moveTo(330, 42); offCtx.lineTo(385, 138); offCtx.lineTo(280, 138); offCtx.closePath(); offCtx.fill();
+        offCtx.fillStyle = '#CBD5E1';
+        offCtx.fillRect(75, 178, 145, 58);
+        // Small noise speckles (filtered by contourArea)
+        offCtx.fillStyle = '#F1F5F9';
+        const speckles = [[28, 220, 9, 9], [250, 210, 11, 8], [320, 200, 10, 10], [160, 35, 8, 8], [375, 230, 12, 9]];
+        speckles.forEach(([x, y, w, h]) => offCtx.fillRect(x, y, w, h));
+      } else if (scene === 'plate') {
+        offCtx.fillStyle = '#334155';
+        offCtx.fillRect(0, 0, W, H);
+        offCtx.fillStyle = '#1E293B';
+        offCtx.fillRect(40, 45, 340, 190);
+        offCtx.fillStyle = '#F8FAFC';
+        offCtx.fillRect(92, 96, 236, 78);
+        offCtx.fillStyle = '#0F172A';
+        offCtx.font = 'bold 42px JetBrains Mono, monospace';
+        offCtx.fillText('CVW 2026', 108, 150);
+        // Small bolts (noise)
+        offCtx.fillStyle = '#94A3B8';
+        offCtx.fillRect(60, 65, 10, 10);
+        offCtx.fillRect(350, 65, 10, 10);
+      } else {
+        // CCTV room with 2 moving silhouettes + small noise
+        offCtx.fillStyle = '#0F172A';
+        offCtx.fillRect(0, 0, W, H);
+        offCtx.fillStyle = '#1E293B';
+        offCtx.fillRect(0, 180, W, 100);
+        // Person 1
+        offCtx.fillStyle = '#E2E8F0';
+        offCtx.beginPath(); offCtx.arc(135, 85, 18, 0, Math.PI * 2); offCtx.fill();
+        offCtx.fillRect(116, 106, 38, 92);
+        // Person 2
+        offCtx.fillStyle = '#CBD5E1';
+        offCtx.beginPath(); offCtx.arc(295, 105, 15, 0, Math.PI * 2); offCtx.fill();
+        offCtx.fillRect(279, 123, 32, 74);
+        // Small cat / flicker noise
+        offCtx.fillStyle = '#94A3B8';
+        offCtx.fillRect(42, 225, 14, 10);
+        offCtx.fillRect(365, 60, 10, 10);
+      }
+      return offCtx.getImageData(0, 0, W, H);
+    }
+
+    function toGrayscale(imgData) {
+      const gray = new Uint8ClampedArray(W * H);
+      const d = imgData.data;
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        gray[p] = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      }
+      return gray;
+    }
+
+    function boxBlurSeparable(src, ksize) {
+      if (ksize <= 1) return new Uint8ClampedArray(src);
+      const r = (ksize - 1) >> 1;
+      const tmp = new Float32Array(W * H);
+      const out = new Uint8ClampedArray(W * H);
+      // Horizontal
+      for (let y = 0; y < H; y++) {
+        const row = y * W;
+        for (let x = 0; x < W; x++) {
+          let sum = 0, cnt = 0;
+          for (let k = -r; k <= r; k++) {
+            const nx = Math.max(0, Math.min(W - 1, x + k));
+            sum += src[row + nx]; cnt++;
+          }
+          tmp[row + x] = sum / cnt;
+        }
+      }
+      // Vertical
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          let sum = 0, cnt = 0;
+          for (let k = -r; k <= r; k++) {
+            const ny = Math.max(0, Math.min(H - 1, y + k));
+            sum += tmp[ny * W + x]; cnt++;
+          }
+          out[y * W + x] = Math.round(sum / cnt);
+        }
+      }
+      return out;
+    }
+
+    function computeOtsu(gray) {
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+      const total = gray.length;
+      let sum = 0;
+      for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let sumB = 0, wB = 0, maxVar = -1, bestT = 127;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (wB === 0) continue;
+        const wF = total - wB;
+        if (wF === 0) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > maxVar) { maxVar = between; bestT = t; }
+      }
+      return bestT;
+    }
+
+    function applyThreshold(gray, T, inv) {
+      const bin = new Uint8ClampedArray(W * H);
+      for (let i = 0; i < gray.length; i++) {
+        const pass = gray[i] > T;
+        bin[i] = (inv ? !pass : pass) ? 255 : 0;
+      }
+      return bin;
+    }
+
+    function computeEdges(gray, minVal, maxVal) {
+      const mag = new Float32Array(W * H);
+      const out = new Uint8ClampedArray(W * H);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const tl = gray[(y - 1) * W + (x - 1)], t = gray[(y - 1) * W + x], tr = gray[(y - 1) * W + (x + 1)];
+          const l = gray[y * W + (x - 1)], r = gray[y * W + (x + 1)];
+          const bl = gray[(y + 1) * W + (x - 1)], b = gray[(y + 1) * W + x], br = gray[(y + 1) * W + (x + 1)];
+          const gx = -tl - 2 * l - bl + tr + 2 * r + br;
+          const gy = -tl - 2 * t - tr + bl + 2 * b + br;
+          mag[y * W + x] = Math.min(255, Math.hypot(gx, gy) * 0.35);
+        }
+      }
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const v = mag[y * W + x];
+          if (v >= maxVal) out[y * W + x] = 255;
+          else if (v >= minVal) {
+            if (mag[(y - 1) * W + x] >= maxVal || mag[(y + 1) * W + x] >= maxVal ||
+                mag[y * W + (x - 1)] >= maxVal || mag[y * W + (x + 1)] >= maxVal) {
+              out[y * W + x] = 255;
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    function findBoundingBoxes(bin, minArea) {
+      const visited = new Uint8Array(W * H);
+      const boxes = [];
+      const stack = new Int32Array(W * H);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const idx = y * W + x;
+          if (bin[idx] === 255 && !visited[idx]) {
+            let sp = 0;
+            stack[sp++] = idx;
+            visited[idx] = 1;
+            let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+            while (sp > 0) {
+              const cur = stack[--sp];
+              const cy = Math.floor(cur / W);
+              const cx = cur - cy * W;
+              area++;
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+              const nbs = [cur - 1, cur + 1, cur - W, cur + W];
+              for (let k = 0; k < 4; k++) {
+                const nb = nbs[k];
+                if (nb >= 0 && nb < W * H && bin[nb] === 255 && !visited[nb]) {
+                  visited[nb] = 1;
+                  stack[sp++] = nb;
+                }
+              }
+            }
+            if (area >= minArea) {
+              boxes.push({ x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, area });
+            }
+          }
+        }
+      }
+      return boxes;
+    }
+
+    function putGrayToCanvas(gray) {
+      const out = ctx.createImageData(W, H);
+      for (let i = 0, p = 0; p < gray.length; p++, i += 4) {
+        const v = gray[p];
+        out.data[i] = v; out.data[i + 1] = v; out.data[i + 2] = v; out.data[i + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    function runPipeline() {
+      const ksize = parseInt(document.getElementById('slBlur').value, 10);
+      const useOtsu = document.getElementById('chkOtsu').checked;
+      const useInv = document.getElementById('chkInv').checked;
+      const cMin = parseInt(document.getElementById('slCannyMin').value, 10);
+      const cMax = Math.max(cMin + 10, parseInt(document.getElementById('slCannyMax').value, 10));
+      const minArea = parseInt(document.getElementById('slArea').value, 10);
+
+      const base = drawBaseScene(activeScene);
+      const gray = toGrayscale(base);
+      const blurred = boxBlurSeparable(gray, ksize);
+      const otsuT = computeOtsu(blurred);
+      const T = useOtsu ? otsuT : parseInt(document.getElementById('slThresh').value, 10);
+
+      document.getElementById('slThresh').disabled = useOtsu;
+      document.getElementById('valBlur').textContent = `(${ksize}, ${ksize})`;
+      document.getElementById('valThresh').textContent = useOtsu ? `OTSU (${otsuT})` : `${T}`;
+      document.getElementById('valCanny').textContent = `${cMin} / ${cMax}`;
+      document.getElementById('valArea').textContent = `${minArea} px²`;
+
+      const bin = applyThreshold(blurred, T, useInv);
+      const edges = computeEdges(blurred, cMin, cMax);
+      const boxes = findBoundingBoxes(bin, minArea);
+
+      if (activeStage === 'original') {
+        ctx.putImageData(base, 0, 0);
+      } else if (activeStage === 'gray') {
+        putGrayToCanvas(gray);
+      } else if (activeStage === 'blur') {
+        putGrayToCanvas(blurred);
+      } else if (activeStage === 'thresh') {
+        putGrayToCanvas(bin);
+      } else if (activeStage === 'canny') {
+        putGrayToCanvas(edges);
+      } else {
+        ctx.putImageData(base, 0, 0);
+        ctx.strokeStyle = '#22C55E';
+        ctx.lineWidth = 2;
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        boxes.forEach((b, idx) => {
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          const lbl = `#${idx + 1} Area:${b.area}`;
+          const tw = ctx.measureText(lbl).width + 8;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(b.x, Math.max(0, b.y - 16), tw, 15);
+          ctx.fillStyle = '#4ADE80';
+          ctx.fillText(lbl, b.x + 4, Math.max(11, b.y - 4));
+        });
+      }
+
+      document.getElementById('statStage').textContent = `Stage: ${activeStage}`;
+      document.getElementById('statOtsu').textContent = `Otsu T: ${otsuT}`;
+      document.getElementById('statCount').textContent = `Detected Objects: ${boxes.length}`;
+
+      const threshFlag = (useInv ? 'cv2.THRESH_BINARY_INV' : 'cv2.THRESH_BINARY') + (useOtsu ? ' + cv2.THRESH_OTSU' : '');
+      const tArg = useOtsu ? 0 : T;
+      document.getElementById('livePipelineCode').textContent =
+`import cv2
+
+img = cv2.imread('sample.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+blur = cv2.GaussianBlur(gray, (${ksize}, ${ksize}), 0)
+_, thresh = cv2.threshold(blur, ${tArg}, 255, ${threshFlag})
+edges = cv2.Canny(blur, ${cMin}, ${cMax})
+
+contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+for c in contours:
+    if cv2.contourArea(c) < ${minArea}:
+        continue
+    x, y, w, h = cv2.boundingRect(c)
+    cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)`;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+    document.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => {
+      activeScene = b.dataset.scene;
+      document.querySelectorAll('[data-scene]').forEach(x => x.classList.toggle('active', x === b));
+      runPipeline();
+    }));
+    document.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => {
+      activeStage = b.dataset.stage;
+      document.querySelectorAll('[data-stage]').forEach(x => x.classList.toggle('active', x === b));
+      runPipeline();
+    }));
+    ['slBlur', 'slThresh', 'chkOtsu', 'chkInv', 'slCannyMin', 'slCannyMax', 'slArea'].forEach(id => {
+      document.getElementById(id).addEventListener('input', runPipeline);
+      document.getElementById(id).addEventListener('change', runPipeline);
+    });
+    document.querySelectorAll('[data-lab]').forEach(b => b.addEventListener('click', () => setLab(b.dataset.lab)));
+    document.getElementById('copy-live-code').addEventListener('click', e => copyText(document.getElementById('livePipelineCode').textContent, e.currentTarget));
+    document.getElementById('copy-lab-btn').addEventListener('click', e => copyText(LAB_CODE[currentLab].code, e.currentTarget));
+
+    try {
+      const saved = localStorage.getItem('cv_workshop_lang');
+      if (saved === 'th' || saved === 'en') currentLang = saved;
+    } catch (e) {}
+    setLanguage(currentLang);
+    setLab('lab1');
+    runPipeline();
+  </script>
+</body>
+</html>

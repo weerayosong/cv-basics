@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 1: Setup &amp; Computer Vision Basics — CV Workshop Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans Thai', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    code, pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .nav-link:hover { background: var(--bg); color: var(--text); text-decoration: none; }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); flex-shrink: 0; }
+    .lang-btn { border: none; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 600; font-family: inherit; color: var(--text-muted); cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #FFF; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+
+    /* Page Banner */
+    .page-header {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 32px; margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--primary); background: var(--primary-soft); border: 1px solid #BAE6FD;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .page-header h1 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); max-width: 780px; }
+    .toc-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .toc-pill {
+      font-size: 12.5px; font-weight: 500; color: var(--text-muted);
+      background: var(--bg); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px;
+    }
+    .toc-pill:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+
+    /* Sections & Cards */
+    .section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px 28px; margin-bottom: 22px;
+    }
+    .section-kicker {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary);
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .section h2 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .section h3 { font-size: 16px; font-weight: 700; margin: 18px 0 8px; }
+    .section p { color: var(--text-muted); margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .subcard {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px;
+    }
+    .subcard h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .subcard p, .subcard li { font-size: 13.5px; color: var(--text-muted); }
+    .subcard ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    .callout {
+      background: var(--primary-soft); border: 1px solid #BAE6FD; border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm); padding: 12px 16px; margin: 14px 0; font-size: 13.8px; color: #0C4A6E;
+    }
+    .callout-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); border-left: 3px solid #D97706;
+      color: var(--warn-text);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; color: var(--text); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code Blocks */
+    .code-wrap {
+      background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm);
+      border: 1px solid #1E293B; overflow: hidden; margin: 12px 0;
+    }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: #1E293B; border-bottom: 1px solid #334155;
+      font-size: 12px; color: #94A3B8; font-family: 'JetBrains Mono', monospace;
+    }
+    .copy-btn {
+      background: #334155; color: #F8FAFC; border: 1px solid #475569;
+      padding: 3px 10px; border-radius: 4px; font-size: 11.5px; font-family: inherit; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    pre.code-body { padding: 14px 16px; overflow-x: auto; font-size: 12.6px; line-height: 1.6; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid transparent; border-bottom: none; background: transparent;
+      padding: 7px 14px; font-size: 13px; font-weight: 600; font-family: inherit;
+      color: var(--text-muted); cursor: pointer; border-radius: 6px 6px 0 0;
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--border); }
+
+    /* Interactive Simulator 1: Pixel Matrix & ROI Explorer */
+    .sim-box {
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      background: var(--bg); padding: 20px; margin-top: 14px;
+    }
+    .sim-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center;
+    }
+    .mode-btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted);
+      padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .sim-layout {
+      display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start;
+    }
+    .canvas-frame {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; display: inline-block; user-select: none;
+    }
+    #matrixCanvas {
+      display: block; cursor: crosshair; border: 1px solid var(--border-strong); max-width: 100%; height: auto;
+    }
+    .inspector-grid {
+      display: grid; gap: 12px;
+    }
+    .swatch-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+    }
+    .color-swatch {
+      width: 42px; height: 42px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); flex-shrink: 0;
+    }
+    .metric-line {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.8px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+      padding: 6px 10px; margin-top: 6px;
+    }
+    .roi-preview-wrap {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px;
+    }
+    #roiCanvas {
+      border: 1px solid var(--primary); background: #FFFFFF; image-rendering: pixelated;
+    }
+
+    /* Footer Nav */
+    .pager {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 28px; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
+      border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: inherit;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-primary:hover { background: #0369A1; color: #FFF; }
+
+    footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 20px; text-align: center; font-size: 13px; color: var(--text-subtle);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4, .sim-layout { grid-template-columns: 1fr; }
+      .section { padding: 20px 18px; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span>CV Workshop Series</span>
+      </a>
+      <nav class="nav-links" aria-label="Course Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">หน้าหลัก</a>
+        <a href="session1.html" class="nav-link active" data-i18n="nav_s1">Session 1</a>
+        <a href="session2.html" class="nav-link" data-i18n="nav_s2">Session 2</a>
+        <a href="session3.html" class="nav-link" data-i18n="nav_s3">Session 3</a>
+        <a href="session4.html" class="nav-link" data-i18n="nav_s4">Session 4</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="page-header">
+      <span class="badge">SESSION 1 OF 4</span>
+      <h1 data-i18n="page_title">การติดตั้งเครื่องมือและพื้นฐาน Computer Vision</h1>
+      <p data-i18n="page_sub">ทำความเข้าใจว่าคอมพิวเตอร์มองเห็นภาพเป็นตารางตัวเลขอย่างไร ตั้งค่า VSCode และ Virtual Environment ทบทวน Python พื้นฐาน โครงสร้าง NumPy Array ระบบสี BGR/RGB/HSV/Grayscale และคำสั่งหลักของ OpenCV</p>
+      <div class="toc-bar">
+        <a href="#intro" class="toc-pill" data-i18n="toc_1">1. พื้นฐาน CV &amp; VSCode</a>
+        <a href="#terminal" class="toc-pill" data-i18n="toc_2">2. Terminal &amp; venv</a>
+        <a href="#python" class="toc-pill" data-i18n="toc_3">3. Python Refresher</a>
+        <a href="#matrix-sim" class="toc-pill" data-i18n="toc_4">4. NumPy Matrix &amp; Simulator</a>
+        <a href="#opencv" class="toc-pill" data-i18n="toc_5">5. OpenCV &amp; Labs</a>
+      </div>
+    </header>
+
+    <!-- Section 1: CV Basics & VSCode -->
+    <section class="section" id="intro">
+      <div class="section-kicker">PART 1 — FOUNDATIONS &amp; TOOLS</div>
+      <h2 data-i18n="s1_h2">Computer Vision คืออะไร และเครื่องมือหลักที่ใช้ในคอร์ส</h2>
+      <p data-i18n="s1_p1">Computer Vision คือสาขาของ AI ที่สอนให้คอมพิวเตอร์ "เห็น" และ "เข้าใจ" ข้อมูลจากรูปภาพและวิดีโอโดยอัตโนมัติ ตัวอย่างการใช้งานจริง ได้แก่ ระบบกล้องวงจรปิดอัจฉริยะ (CCTV) ระบบอ่านป้ายทะเบียนอัตโนมัติ (OCR) และระบบยืนยันตัวตนด้วยใบหน้า (Face ID)</p>
+
+      <div class="grid-3">
+        <div class="subcard">
+          <h4>VSCode</h4>
+          <p data-i18n="tool_vscode">Code Editor ที่ดาวน์โหลดได้จาก code.visualstudio.com ระหว่างติดตั้งบน Windows ควรเลือก Add to PATH และ Add "Open with Code"</p>
+        </div>
+        <div class="subcard">
+          <h4>Python (3.10+ Recommended)</h4>
+          <p data-i18n="tool_python">ภาษาหลักตลอดหลักสูตร อ่านง่าย เขียนกระชับ และมีไลบรารีสำหรับงาน Computer Vision และ AI ครบครัน</p>
+        </div>
+        <div class="subcard">
+          <h4>OpenCV (cv2)</h4>
+          <p data-i18n="tool_opencv">Open Source Computer Vision Library พัฒนาโดย Intel ตั้งแต่ปี 1999 รองรับมากกว่า 2,500 อัลกอริทึมและทำงานแบบ Real-time</p>
+        </div>
+      </div>
+
+      <h3 data-i18n="s1_dl_title">ซอฟต์แวร์ที่ต้องดาวน์โหลดเพิ่มเติม การเลือก LTS และ Environment PATH</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="s1_dl_c1">ซอฟต์แวร์</th>
+              <th data-i18n="s1_dl_c2">ลิงก์ดาวน์โหลด</th>
+              <th data-i18n="s1_dl_c3">ตัวติดตั้งที่ควรเลือก &amp; การตั้งค่า PATH</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Python 3.11 / 3.12</strong></td>
+              <td><a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a></td>
+              <td data-i18n="s1_dl_py">เลือกรุ่นเสถียร (Stable) เพื่อรองรับ Wheel ของ OpenCV/MediaPipe — Windows ต้องติ๊ก Add python.exe to PATH</td>
+            </tr>
+            <tr>
+              <td><strong>VSCode</strong></td>
+              <td><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a></td>
+              <td data-i18n="s1_dl_vs">Windows เลือก User Installer x64 พร้อมติ๊ก Add to PATH และ Add "Open with Code"</td>
+            </tr>
+            <tr>
+              <td><strong>Git / Git Bash</strong></td>
+              <td><a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com/downloads</a></td>
+              <td data-i18n="s1_dl_git">ติดตั้งเพื่อใช้ Git (commit/push) และได้ Git Bash สำหรับรันคำสั่งแบบ Unix บน Windows</td>
+            </tr>
+            <tr>
+              <td><strong>Tesseract-OCR</strong></td>
+              <td><a href="https://github.com/UB-Mannheim/tesseract/wiki" target="_blank" rel="noopener">UB-Mannheim / Homebrew</a></td>
+              <td data-i18n="s1_dl_tes">Windows เลือก 64-bit + ติ๊กภาษา Thai แล้วเพิ่มโฟลเดอร์ลง PATH (ใช้ใน Session 3 &amp; Project C)</td>
+            </tr>
+            <tr>
+              <td><strong>Node.js (LTS)</strong></td>
+              <td><a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a></td>
+              <td data-i18n="s1_dl_node">เลือก LTS (Long-Term Support) เสมอเพื่อความเสถียรระยะยาว หากต้องการต่อยอดงาน Web App</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" data-i18n="s1_lts_path_note">
+        ทำไมต้องเลือก LTS/รุ่นเสถียร และตั้งค่า PATH: เวอร์ชัน LTS/Stable มีการรองรับจากไลบรารีภายนอกครบถ้วน ไม่ต้องคอมไพล์เอง ส่วน Environment PATH คือตัวบอกระบบปฏิบัติการว่าโปรแกรม python, pip, git หรือ tesseract อยู่ที่ไหน เพื่อให้พิมพ์เรียกใช้งานได้จากทุกโฟลเดอร์ใน Terminal
+      </div>
+
+      <h3 data-i18n="ext_title">ส่วนเสริม (VSCode Extensions) ที่แนะนำสำหรับโปรเจกต์นี้ (Python, HTML/Web และ Git)</h3>
+      <div class="grid-3">
+        <div class="subcard">
+          <h4>Python &amp; Linter</h4>
+          <p data-i18n="ext_1">Python (Microsoft), Pylance (IntelliSense/Type Check), Ruff (Python Linter &amp; PEP 8 Formatter ความเร็วสูง) และ Python Indent</p>
+        </div>
+        <div class="subcard">
+          <h4>HTML / CSS / JS (Web)</h4>
+          <p data-i18n="ext_2">Live Server (พรีวิวหน้าเว็บพร้อม Auto-Reload), Auto Rename Tag, Path Intellisense (เดา Path ไฟล์อัตโนมัติ), HTMLHint และ Prettier</p>
+        </div>
+        <div class="subcard">
+          <h4>Productivity &amp; Git</h4>
+          <p data-i18n="ext_3">Error Lens (แสดง Error ท้ายบรรทัดทันที), GitLens (ดูประวัติและ Diff ของ Git) และ Markdown Preview Enhanced (ดูไฟล์ README.md)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Terminal Command Switcher -->
+    <section class="section" id="terminal">
+      <div class="section-kicker">PART 2 — TERMINAL &amp; VIRTUAL ENVIRONMENT</div>
+      <h2 data-i18n="s2_h2">การใช้งาน Terminal และ Virtual Environment (venv)</h2>
+      <p data-i18n="s2_p1">เปิด Integrated Terminal ใน VSCode ด้วยปุ่ม Ctrl + ` (Backtick) หรือเมนู View &gt; Terminal การสร้าง Virtual Environment (venv) ช่วยแยกไลบรารีของแต่ละโปรเจกต์ไม่ให้เวอร์ชันชนกัน (Dependency Conflict) และไม่กระทบ Python หลักของระบบปฏิบัติการ</p>
+
+      <div class="callout" style="margin-bottom:16px;" data-i18n="s1_global_local_note">
+        Global Environment vs Local Environment (venv): Global คือ Python กลางของทั้งเครื่อง หากลงแพ็กเกจปนกันหลายโปรเจกต์เวอร์ชันจะชนกันได้ง่าย ส่วน Local (venv) คือกล่องแยกเฉพาะโปรเจกต์ เมื่อใช้ OS ต่างกันหรือคัดลอกคำสั่งจาก AI ต่างกัน (ChatGPT/Gemini/Claude/Copilot) ให้ตรวจว่าเห็น (venv) นำหน้าเสมอ ห้าม push โฟลเดอร์ venv/ ขึ้น Git และให้แชร์รายการไลบรารีผ่าน requirements.txt แทน
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_cmd">คำสั่ง</th>
+              <th data-i18n="th_purpose">หน้าที่การใช้งาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>cd folder_name</code></td><td data-i18n="cmd_cd">เปลี่ยนโฟลเดอร์ที่กำลังทำงาน</td></tr>
+            <tr><td><code>ls</code> (macOS/Linux) / <code>dir</code> (Windows)</td><td data-i18n="cmd_ls">แสดงรายชื่อไฟล์และโฟลเดอร์ทั้งหมดในตำแหน่งปัจจุบัน</td></tr>
+            <tr><td><code>python file.py</code> / <code>python3 file.py</code></td><td data-i18n="cmd_py">สั่งรันไฟล์โปรแกรม Python</td></tr>
+            <tr><td><code>pip install opencv-python</code></td><td data-i18n="cmd_pip">ติดตั้งไลบรารีเพิ่มเติมลงใน venv ที่เปิดใช้งานอยู่</td></tr>
+            <tr><td><code>clear</code> / <code>cls</code></td><td data-i18n="cmd_cls">ล้างข้อความบนหน้าจอ Terminal</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 data-i18n="switcher_title">Terminal Command Switcher (เลือกตามระบบปฏิบัติการและ Shell)</h3>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-os="bash">Bash / Zsh (macOS / Linux)</button>
+        <button type="button" class="tab-btn" data-os="gitbash">Git Bash (Windows)</button>
+        <button type="button" class="tab-btn" data-os="powershell">PowerShell (Windows)</button>
+        <button type="button" class="tab-btn" data-os="cmd">Command Prompt / CMD (Windows)</button>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span id="os-label">bash / zsh — venv &amp; OpenCV setup</span>
+          <button type="button" class="copy-btn" id="copy-os-btn" data-i18n="btn_copy">คัดลอกโค้ด</button>
+        </div>
+        <pre class="code-body" id="os-code"></pre>
+      </div>
+      <div class="callout" data-i18n="paste_rule_tip">
+        วิธีใช้งานคำสั่ง (สำคัญ): กรุณาคัดลอกและรันทีละบรรทัด (Line-by-Line) ห้ามวางทั้งบล็อกพร้อมกัน เนื่องจาก (1) หากคำสั่งสร้างหรือเปิด venv ล้มเหลว คำสั่ง pip install ที่ตามมาจะติดตั้งลง Global Python ทันที (2) ใน CMD และ PowerShell คำสั่ง activate จะเปลี่ยนบริบท Shell ทำให้บรรทัดที่วางต่อกันอาจไม่ทำงานตามลำดับ (3) บรรทัดคอมเมนต์ # ใช้ไม่ได้ใน CMD และ REM ใช้ไม่ได้ใน Bash/Git Bash จึงควรรันทีละขั้นและตรวจดูให้แน่ใจว่ามี (venv) ขึ้นหน้าบรรทัดก่อนติดตั้งไลบรารี
+      </div>
+      <div class="callout" data-i18n="venv_tip">
+        ข้อสังเกต: เมื่อเปิดใช้งาน venv สำเร็จ จะเห็นเครื่องหมาย (venv) นำหน้าบรรทัดคำสั่งใน Terminal และไม่ควรติดตั้ง opencv-python พร้อมกับ opencv-contrib-python ในสภาพแวดล้อมเดียวกันเพราะแพ็กเกจจะชนกัน
+      </div>
+
+      <h3 style="margin-top:20px;" data-i18n="shell_matrix_title">ตารางเปรียบเทียบ Shell, เครื่องหมาย Path (/ vs \) และโครงสร้างโฟลเดอร์ venv</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="sm_shell">Shell / สภาพแวดล้อม</th>
+              <th data-i18n="sm_slash">เครื่องหมาย Path</th>
+              <th data-i18n="sm_py">คำสั่ง Python</th>
+              <th data-i18n="sm_act">คำสั่งเปิดใช้งาน venv</th>
+              <th data-i18n="sm_note">หมายเหตุสำคัญ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bash / Zsh</strong> (macOS / Linux)</td>
+              <td><code>/</code></td>
+              <td><code>python3</code></td>
+              <td><code>source venv/bin/activate</code></td>
+              <td data-i18n="sm_n1">macOS รุ่นใหม่ใช้ Zsh เป็นค่าเริ่มต้น คำสั่งเหมือน Bash ทุกประการ</td>
+            </tr>
+            <tr>
+              <td><strong>Git Bash</strong> (Windows)</td>
+              <td><code>/</code></td>
+              <td><code>python</code></td>
+              <td><code>source venv/Scripts/activate</code></td>
+              <td data-i18n="sm_n2">ใช้เครื่องหมาย / แบบ Linux แต่โฟลเดอร์ใน Windows ชื่อ Scripts (ไม่ใช่ bin)</td>
+            </tr>
+            <tr>
+              <td><strong>PowerShell</strong> (Windows)</td>
+              <td><code>\</code></td>
+              <td><code>python</code></td>
+              <td><code>.\venv\Scripts\Activate.ps1</code></td>
+              <td data-i18n="sm_n3">หากติดสิทธิ์ ExecutionPolicy ให้รัน Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</td>
+            </tr>
+            <tr>
+              <td><strong>CMD</strong> (Windows)</td>
+              <td><code>\</code></td>
+              <td><code>python</code></td>
+              <td><code>venv\Scripts\activate.bat</code></td>
+              <td data-i18n="sm_n4">ไม่รองรับคอมเมนต์ # (ใช้ REM แทน) และต้องรันทีละบรรทัดเสมอ</td>
+            </tr>
+            <tr>
+              <td><strong>WSL2</strong> (Ubuntu on Windows)</td>
+              <td><code>/</code></td>
+              <td><code>python3</code></td>
+              <td><code>source venv/bin/activate</code></td>
+              <td data-i18n="sm_n5">ใช้คำสั่งแบบ Linux แต่เข้าถึง Webcam และ cv2.imshow() ได้ยาก (ต้องตั้ง usbipd-win) แนะนำรันบน Windows โดยตรงสำหรับแล็บกล้อง</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Python Refresher -->
+    <section class="section" id="python">
+      <div class="section-kicker">PART 3 — PYTHON REFRESHER</div>
+      <h2 data-i18n="s3_h2">ทบทวนพื้นฐาน Python ที่ใช้บ่อยใน Computer Vision</h2>
+      <div class="grid-2">
+        <div class="subcard">
+          <h4 data-i18n="py_types_h">ชนิดข้อมูลและโครงสร้างข้อมูล</h4>
+          <ul>
+            <li><code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code> — <span data-i18n="py_t1">ข้อความ ตัวเลข ทศนิยม และค่าจริง/เท็จ</span></li>
+            <li><code>list</code> — <span data-i18n="py_t2">รายการเรียงลำดับ ดัชนีเริ่มที่ 0 ใช้ .append(), .remove(), len()</span></li>
+            <li><code>dict</code> — <span data-i18n="py_t3">คู่ Key-Value ค้นหาเร็วระดับ O(1) ใช้ .get(), .items()</span></li>
+            <li><code>if / elif / else</code> — <span data-i18n="py_t4">ควบคุมเงื่อนไข โดยใช้การเยื้อง 4 spaces แทนปีกกา</span></li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h4 data-i18n="py_loop_h">ลูปและฟังก์ชันสำหรับงานภาพและวิดีโอ</h4>
+          <ul>
+            <li><code>for i, item in enumerate(items):</code> — <span data-i18n="py_l1">วนลูปพร้อมเลขดัชนี</span></li>
+            <li><code>while True: ... if key == ord('q'): break</code> — <span data-i18n="py_l2">โครงสร้างหลักสำหรับอ่านวิดีโอทีละเฟรม</span></li>
+            <li><code>def resize(img, scale=0.5):</code> — <span data-i18n="py_l3">แยกฟังก์ชันตามหลัก Single Responsibility</span></li>
+            <li><code>ret, frame = cap.read()</code> — <span data-i18n="py_l4">รับค่าสถานะ (True/False) และภาพเฟรมปัจจุบัน</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Image as NumPy Array + Interactive Simulator -->
+    <section class="section" id="matrix-sim">
+      <div class="section-kicker">PART 4 — IMAGE FUNDAMENTALS &amp; NUMPY</div>
+      <h2 data-i18n="s4_h2">ภาพคือ NumPy Array (H, W, C), ระบบสี และ Array Slicing (ROI)</h2>
+      <p data-i18n="s4_p1">สำหรับคอมพิวเตอร์ รูปภาพดิจิทัลคือตารางตัวเลข (Matrix) ชนิดข้อมูล uint8 (ค่า 0–255) ใน OpenCV ภาพสีมีมิติ (Height, Width, 3) โดยเรียงลำดับช่องสีเป็น BGR ไม่ใช่ RGB ส่วนภาพขาวดำ (Grayscale) มี 1 ช่องสี ช่วยลดขนาดหน่วยความจำลง 66% และประมวลผลเร็วขึ้น 3 เท่า</p>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="subcard">
+          <h4>BGR (OpenCV)</h4>
+          <p data-i18n="cs_bgr">B=0, G=1, R=2 สีแดงคือ (0, 0, 255) ใช้เป็นค่าเริ่มต้นของ cv2</p>
+        </div>
+        <div class="subcard">
+          <h4>RGB (Standard)</h4>
+          <p data-i18n="cs_rgb">R=0, G=1, B=2 ใช้ใน Matplotlib, Web และ MediaPipe ต้องแปลงด้วย COLOR_BGR2RGB</p>
+        </div>
+        <div class="subcard">
+          <h4>HSV</h4>
+          <p data-i18n="cs_hsv">Hue (0–179), Saturation (0–255), Value (0–255) เหมาะสำหรับตรวจจับวัตถุตามเฉดสี</p>
+        </div>
+        <div class="subcard">
+          <h4>Grayscale</h4>
+          <p data-i18n="cs_gray">สูตร Gray = 0.299R + 0.587G + 0.114B ใช้ใน Canny, Threshold และ Haar Cascade</p>
+        </div>
+      </div>
+
+      <div class="callout callout-warn" data-i18n="roi_warn">
+        ข้อควรจำสำคัญ: การตัดภาพ (ROI) ด้วย NumPy Slicing ใช้ลำดับ img[y1:y2, x1:x2] (แถว/สูง มาก่อน คอลัมน์/กว้าง) และ Slicing ไม่ได้คัดลอกข้อมูลใหม่ หากจะแก้ไขโดยไม่กระทบภาพต้นฉบับต้องใช้ .copy() ส่วน cv2.resize() ใช้ลำดับ (width, height) ซึ่งสลับกับ img.shape
+      </div>
+
+      <!-- INTERACTIVE SIMULATOR -->
+      <div class="sim-box">
+        <div class="section-kicker" data-i18n="sim_kicker">INTERACTIVE SIMULATOR</div>
+        <h3 style="margin-top:2px;" data-i18n="sim_title">Image Matrix &amp; Color Channel Explorer (คลิกดูค่าพิกเซล / ลากเมาส์เพื่อทำ ROI Slicing)</h3>
+        <p style="font-size:13.5px;margin-bottom:12px;" data-i18n="sim_inst">คลิกที่พิกเซลใดก็ได้บนตาราง 12x12 เพื่อตรวจสอบค่า [B, G, R], RGB, Grayscale และ HSV หรือกดค้างแล้วลากเมาส์เพื่อเลือกพื้นที่ Region of Interest (ROI) แบบ Real-time</p>
+
+        <div class="sim-controls">
+          <button type="button" class="mode-btn active" data-mode="rgb" data-i18n="m_rgb">ภาพปกติ (RGB View)</button>
+          <button type="button" class="mode-btn" data-mode="bgr_swap" data-i18n="m_bgr">สลับช่องสี BGR (สีเพี้ยนเมื่อไม่แปลง)</button>
+          <button type="button" class="mode-btn" data-mode="gray" data-i18n="m_gray">Grayscale (1 Channel)</button>
+          <button type="button" class="mode-btn" data-mode="b">Channel 0: Blue</button>
+          <button type="button" class="mode-btn" data-mode="g">Channel 1: Green</button>
+          <button type="button" class="mode-btn" data-mode="r">Channel 2: Red</button>
+        </div>
+
+        <div class="sim-layout">
+          <div class="canvas-frame">
+            <canvas id="matrixCanvas" width="384" height="384"></canvas>
+            <div style="font-size:12px;color:var(--text-subtle);margin-top:6px;font-family:'JetBrains Mono',monospace;" id="matrixShapeLabel">img.shape = (12, 12, 3) | dtype = uint8</div>
+          </div>
+
+          <div class="inspector-grid">
+            <div class="subcard" style="background:var(--surface);">
+              <h4 data-i18n="insp_pixel">ข้อมูลพิกเซลที่เลือก (Pixel Inspector)</h4>
+              <div class="swatch-row">
+                <div class="color-swatch" id="pixelSwatch"></div>
+                <div>
+                  <div style="font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:700;" id="pixelCoord">img[y=3, x=4]</div>
+                  <div style="font-size:12.5px;color:var(--text-subtle);" data-i18n="insp_note">แถว (Row/Y) มาก่อน คอลัมน์ (Col/X)</div>
+                </div>
+              </div>
+              <div class="metric-line" id="valBGR">OpenCV [B, G, R]: [235, 165, 14]</div>
+              <div class="metric-line" id="valRGB">Standard [R, G, B]: [14, 165, 235]</div>
+              <div class="metric-line" id="valGray">Grayscale (0.299R+0.587G+0.114B): 128</div>
+              <div class="metric-line" id="valHSV">OpenCV HSV (H:0-179, S, V): [99, 240, 235]</div>
+            </div>
+
+            <div class="subcard" style="background:var(--surface);">
+              <h4 data-i18n="insp_roi">ผลลัพธ์การตัดภาพด้วย Array Slicing (ROI)</h4>
+              <div class="metric-line" id="roiCodeLine">roi = img[2:8, 3:9].copy()</div>
+              <div class="metric-line" id="roiShapeLine">roi.shape = (6, 6, 3)  # Height=6, Width=6</div>
+              <div class="roi-preview-wrap">
+                <canvas id="roiCanvas" width="120" height="120"></canvas>
+                <div style="font-size:12.5px;color:var(--text-muted);max-width:240px;" data-i18n="roi_hint">
+                  ลากเมาส์บนตารางด้านซ้ายเพื่อเปลี่ยนช่วง y1:y2 และ x1:x2 ภาพ ROI ที่ตัดได้จะอัปเดตทันที
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: OpenCV Foundation & Labs -->
+    <section class="section" id="opencv">
+      <div class="section-kicker">PART 5 — OPENCV FOUNDATION &amp; LAB SOLUTIONS</div>
+      <h2 data-i18n="s5_h2">ฟังก์ชันหลักของ OpenCV และเฉลยปฏิบัติการ (Lab 1–3)</h2>
+      <p data-i18n="s5_p1">สูตรสำคัญในการแสดงภาพคือ imread() + imshow() + waitKey() + destroyAllWindows() และสำหรับการเปิดกล้องแบบ Real-time ต้องคืนทรัพยากรด้วย cap.release() ในบล็อก finally เสมอ</p>
+
+      <div class="grid-2">
+        <div>
+          <h3 data-i18n="lab1a_h">เฉลย Part A: โหลดภาพและตัด ROI (lab1_image.py)</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>lab1_image.py</span>
+              <button type="button" class="copy-btn" data-copy-target="code-lab1a" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="code-lab1a">import cv2
+
+# 1. Load image as NumPy array (BGR)
+img = cv2.imread('sample.jpg')
+
+if img is not None:
+    print('Shape:', img.shape, 'Dtype:', img.dtype)
+    cv2.imshow('Original Image', img)
+
+    # 2. Crop ROI: img[Y_start:Y_end, X_start:X_end]
+    roi_img = img[50:300, 100:400].copy()
+    cv2.imshow('Cropped Image', roi_img)
+
+    # 3. Convert to Grayscale &amp; Save
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    cv2.imwrite('output_gray.png', gray)
+
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+else:
+    print('Error: Image file not found')</pre>
+          </div>
+        </div>
+
+        <div>
+          <h3 data-i18n="lab1b_h">เฉลย Part B: เปิดกล้อง Webcam (lab1_webcam.py)</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>lab1_webcam.py</span>
+              <button type="button" class="copy-btn" data-copy-target="code-lab1b" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="code-lab1b">import cv2
+
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    print('Error: Cannot open camera (try index 1)')
+    exit()
+
+try:
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break
+        cv2.imshow('Live Webcam', frame)
+        key = cv2.waitKey(1) &amp; 0xFF
+        if key == ord('s'):
+            cv2.imwrite('capture.jpg', frame)
+        elif key == ord('q'):
+            break
+finally:
+    cap.release()
+    cv2.destroyAllWindows()</pre>
+          </div>
+        </div>
+      </div>
+
+      <h3 data-i18n="trouble_h">การแก้ไขปัญหาที่พบบ่อยใน Session 1</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="tr_sym">อาการที่พบ</th>
+              <th data-i18n="tr_cause">สาเหตุหลัก</th>
+              <th data-i18n="tr_fix">แนวทางแก้ไข</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>imread() returns None</code></td><td data-i18n="tr1_c">Path ผิด หรือไฟล์อยู่คนละโฟลเดอร์</td><td data-i18n="tr1_f">ตรวจสอบด้วย os.path.exists() และใช้ชื่อไฟล์ภาษาอังกฤษ</td></tr>
+            <tr><td><code>isOpened() == False</code></td><td data-i18n="tr2_c">กล้องถูกแอปอื่นใช้งานอยู่หรือ index ผิด</td><td data-i18n="tr2_f">ปิด Zoom/Teams ลองเปลี่ยนเป็น VideoCapture(1) และเช็คสิทธิ์กล้อง</td></tr>
+            <tr><td data-i18n="tr3_s">หน้าต่างค้างหรือไม่แสดงภาพ</td><td data-i18n="tr3_c">ลืม waitKey() หรือใช้ waitKey(0) ในลูปวิดีโอ</td><td data-i18n="tr3_f">ใช้ waitKey(1) ในลูปวิดีโอ และปิดท้ายด้วย destroyAllWindows()</td></tr>
+            <tr><td><code>ModuleNotFoundError: cv2</code></td><td data-i18n="tr4_c">ยังไม่ได้เปิดใช้งาน venv หรือ pip คนละตัว</td><td data-i18n="tr4_f">activate venv ก่อนแล้วรัน python -m pip install opencv-python</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="index.html" class="btn" data-i18n="prev_page">กลับหน้าหลัก</a>
+      <a href="session2.html" class="btn btn-primary" data-i18n="next_page">ถัดไป: Session 2 (Image Processing)</a>
+    </div>
+  </main>
+
+  <footer>
+    <span data-i18n="footer_text">Computer Vision Workshop Series — Session 1: Setup &amp; Computer Vision Basics</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      th: {
+        nav_home: 'หน้าหลัก', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'การติดตั้งเครื่องมือและพื้นฐาน Computer Vision',
+        page_sub: 'ทำความเข้าใจว่าคอมพิวเตอร์มองเห็นภาพเป็นตารางตัวเลขอย่างไร ตั้งค่า VSCode และ Virtual Environment ทบทวน Python พื้นฐาน โครงสร้าง NumPy Array ระบบสี BGR/RGB/HSV/Grayscale และคำสั่งหลักของ OpenCV',
+        toc_1: '1. พื้นฐาน CV & VSCode', toc_2: '2. Terminal & venv', toc_3: '3. Python Refresher', toc_4: '4. NumPy Matrix & Simulator', toc_5: '5. OpenCV & Labs',
+        s1_h2: 'Computer Vision คืออะไร และเครื่องมือหลักที่ใช้ในคอร์ส',
+        s1_p1: 'Computer Vision คือสาขาของ AI ที่สอนให้คอมพิวเตอร์ "เห็น" และ "เข้าใจ" ข้อมูลจากรูปภาพและวิดีโอโดยอัตโนมัติ ตัวอย่างการใช้งานจริง ได้แก่ ระบบกล้องวงจรปิดอัจฉริยะ (CCTV) ระบบอ่านป้ายทะเบียนอัตโนมัติ (OCR) และระบบยืนยันตัวตนด้วยใบหน้า (Face ID)',
+        tool_vscode: 'Code Editor ที่ดาวน์โหลดได้จาก code.visualstudio.com ระหว่างติดตั้งบน Windows ควรเลือก Add to PATH และ Add "Open with Code"',
+        tool_python: 'ภาษาหลักตลอดหลักสูตร อ่านง่าย เขียนกระชับ และมีไลบรารีสำหรับงาน Computer Vision และ AI ครบครัน',
+        tool_opencv: 'Open Source Computer Vision Library พัฒนาโดย Intel ตั้งแต่ปี 1999 รองรับมากกว่า 2,500 อัลกอริทึมและทำงานแบบ Real-time',
+        s1_dl_title: 'ซอฟต์แวร์ที่ต้องดาวน์โหลดเพิ่มเติม การเลือก LTS และ Environment PATH',
+        s1_dl_c1: 'ซอฟต์แวร์', s1_dl_c2: 'ลิงก์ดาวน์โหลด', s1_dl_c3: 'ตัวติดตั้งที่ควรเลือก & การตั้งค่า PATH',
+        s1_dl_py: 'เลือกรุ่นเสถียร (Stable) เพื่อรองรับ Wheel ของ OpenCV/MediaPipe — Windows ต้องติ๊ก Add python.exe to PATH',
+        s1_dl_vs: 'Windows เลือก User Installer x64 พร้อมติ๊ก Add to PATH และ Add "Open with Code"',
+        s1_dl_git: 'ติดตั้งเพื่อใช้ Git (commit/push) และได้ Git Bash สำหรับรันคำสั่งแบบ Unix บน Windows',
+        s1_dl_tes: 'Windows เลือก 64-bit + ติ๊กภาษา Thai แล้วเพิ่มโฟลเดอร์ลง PATH (ใช้ใน Session 3 & Project C)',
+        s1_dl_node: 'เลือก LTS (Long-Term Support) เสมอเพื่อความเสถียรระยะยาว หากต้องการต่อยอดงาน Web App',
+        s1_lts_path_note: 'ทำไมต้องเลือก LTS/รุ่นเสถียร และตั้งค่า PATH: เวอร์ชัน LTS/Stable มีการรองรับจากไลบรารีภายนอกครบถ้วน ไม่ต้องคอมไพล์เอง ส่วน Environment PATH คือตัวบอกระบบปฏิบัติการว่าโปรแกรม python, pip, git หรือ tesseract อยู่ที่ไหน เพื่อให้พิมพ์เรียกใช้งานได้จากทุกโฟลเดอร์ใน Terminal',
+        s1_global_local_note: 'Global Environment vs Local Environment (venv): Global คือ Python กลางของทั้งเครื่อง หากลงแพ็กเกจปนกันหลายโปรเจกต์เวอร์ชันจะชนกันได้ง่าย ส่วน Local (venv) คือกล่องแยกเฉพาะโปรเจกต์ เมื่อใช้ OS ต่างกันหรือคัดลอกคำสั่งจาก AI ต่างกัน (ChatGPT/Gemini/Claude/Copilot) ให้ตรวจว่าเห็น (venv) นำหน้าเสมอ ห้าม push โฟลเดอร์ venv/ ขึ้น Git และให้แชร์รายการไลบรารีผ่าน requirements.txt แทน',
+        ext_title: 'ส่วนเสริม (VSCode Extensions) ที่แนะนำสำหรับโปรเจกต์นี้ (Python, HTML/Web และ Git)',
+        ext_1: 'Python (Microsoft), Pylance (IntelliSense/Type Check), Ruff (Python Linter & PEP 8 Formatter ความเร็วสูง) และ Python Indent',
+        ext_2: 'Live Server (พรีวิวหน้าเว็บพร้อม Auto-Reload), Auto Rename Tag, Path Intellisense (เดา Path ไฟล์อัตโนมัติ), HTMLHint และ Prettier',
+        ext_3: 'Error Lens (แสดง Error ท้ายบรรทัดทันที), GitLens (ดูประวัติและ Diff ของ Git) และ Markdown Preview Enhanced (ดูไฟล์ README.md)',
+        s2_h2: 'การใช้งาน Terminal และ Virtual Environment (venv)',
+        s2_p1: 'เปิด Integrated Terminal ใน VSCode ด้วยปุ่ม Ctrl + ` (Backtick) หรือเมนู View > Terminal การสร้าง Virtual Environment (venv) ช่วยแยกไลบรารีของแต่ละโปรเจกต์ไม่ให้เวอร์ชันชนกัน (Dependency Conflict) และไม่กระทบ Python หลักของระบบปฏิบัติการ',
+        th_cmd: 'คำสั่ง', th_purpose: 'หน้าที่การใช้งาน',
+        cmd_cd: 'เปลี่ยนโฟลเดอร์ที่กำลังทำงาน', cmd_ls: 'แสดงรายชื่อไฟล์และโฟลเดอร์ทั้งหมดในตำแหน่งปัจจุบัน',
+        cmd_py: 'สั่งรันไฟล์โปรแกรม Python', cmd_pip: 'ติดตั้งไลบรารีเพิ่มเติมลงใน venv ที่เปิดใช้งานอยู่', cmd_cls: 'ล้างข้อความบนหน้าจอ Terminal',
+        switcher_title: 'Terminal Command Switcher (เลือกตามระบบปฏิบัติการและ Shell)',
+        paste_rule_tip: 'วิธีใช้งานคำสั่ง (สำคัญ): กรุณาคัดลอกและรันทีละบรรทัด (Line-by-Line) ห้ามวางทั้งบล็อกพร้อมกัน เนื่องจาก (1) หากคำสั่งสร้างหรือเปิด venv ล้มเหลว คำสั่ง pip install ที่ตามมาจะติดตั้งลง Global Python ทันที (2) ใน CMD และ PowerShell คำสั่ง activate จะเปลี่ยนบริบท Shell ทำให้บรรทัดที่วางต่อกันอาจไม่ทำงานตามลำดับ (3) บรรทัดคอมเมนต์ # ใช้ไม่ได้ใน CMD และ REM ใช้ไม่ได้ใน Bash/Git Bash จึงควรรันทีละขั้นและตรวจดูให้แน่ใจว่ามี (venv) ขึ้นหน้าบรรทัดก่อนติดตั้งไลบรารี',
+        shell_matrix_title: 'ตารางเปรียบเทียบ Shell, เครื่องหมาย Path (/ vs \\) และโครงสร้างโฟลเดอร์ venv',
+        sm_shell: 'Shell / สภาพแวดล้อม', sm_slash: 'เครื่องหมาย Path', sm_py: 'คำสั่ง Python', sm_act: 'คำสั่งเปิดใช้งาน venv', sm_note: 'หมายเหตุสำคัญ',
+        sm_n1: 'macOS รุ่นใหม่ใช้ Zsh เป็นค่าเริ่มต้น คำสั่งเหมือน Bash ทุกประการ',
+        sm_n2: 'ใช้เครื่องหมาย / แบบ Linux แต่โฟลเดอร์ใน Windows ชื่อ Scripts (ไม่ใช่ bin)',
+        sm_n3: 'หากติดสิทธิ์ ExecutionPolicy ให้รัน Set-ExecutionPolicy -Scope CurrentUser RemoteSigned',
+        sm_n4: 'ไม่รองรับคอมเมนต์ # (ใช้ REM แทน) และต้องรันทีละบรรทัดเสมอ',
+        sm_n5: 'ใช้คำสั่งแบบ Linux แต่เข้าถึง Webcam และ cv2.imshow() ได้ยาก (ต้องตั้ง usbipd-win) แนะนำรันบน Windows โดยตรงสำหรับแล็บกล้อง',
+        venv_tip: 'ข้อสังเกต: เมื่อเปิดใช้งาน venv สำเร็จ จะเห็นเครื่องหมาย (venv) นำหน้าบรรทัดคำสั่งใน Terminal และไม่ควรติดตั้ง opencv-python พร้อมกับ opencv-contrib-python ในสภาพแวดล้อมเดียวกันเพราะแพ็กเกจจะชนกัน',
+        s3_h2: 'ทบทวนพื้นฐาน Python ที่ใช้บ่อยใน Computer Vision',
+        py_types_h: 'ชนิดข้อมูลและโครงสร้างข้อมูล',
+        py_t1: 'ข้อความ ตัวเลข ทศนิยม และค่าจริง/เท็จ', py_t2: 'รายการเรียงลำดับ ดัชนีเริ่มที่ 0 ใช้ .append(), .remove(), len()',
+        py_t3: 'คู่ Key-Value ค้นหาเร็วระดับ O(1) ใช้ .get(), .items()', py_t4: 'ควบคุมเงื่อนไข โดยใช้การเยื้อง 4 spaces แทนปีกกา',
+        py_loop_h: 'ลูปและฟังก์ชันสำหรับงานภาพและวิดีโอ',
+        py_l1: 'วนลูปพร้อมเลขดัชนี', py_l2: 'โครงสร้างหลักสำหรับอ่านวิดีโอทีละเฟรม',
+        py_l3: 'แยกฟังก์ชันตามหลัก Single Responsibility', py_l4: 'รับค่าสถานะ (True/False) และภาพเฟรมปัจจุบัน',
+        s4_h2: 'ภาพคือ NumPy Array (H, W, C), ระบบสี และ Array Slicing (ROI)',
+        s4_p1: 'สำหรับคอมพิวเตอร์ รูปภาพดิจิทัลคือตารางตัวเลข (Matrix) ชนิดข้อมูล uint8 (ค่า 0–255) ใน OpenCV ภาพสีมีมิติ (Height, Width, 3) โดยเรียงลำดับช่องสีเป็น BGR ไม่ใช่ RGB ส่วนภาพขาวดำ (Grayscale) มี 1 ช่องสี ช่วยลดขนาดหน่วยความจำลง 66% และประมวลผลเร็วขึ้น 3 เท่า',
+        cs_bgr: 'B=0, G=1, R=2 สีแดงคือ (0, 0, 255) ใช้เป็นค่าเริ่มต้นของ cv2',
+        cs_rgb: 'R=0, G=1, B=2 ใช้ใน Matplotlib, Web และ MediaPipe ต้องแปลงด้วย COLOR_BGR2RGB',
+        cs_hsv: 'Hue (0–179), Saturation (0–255), Value (0–255) เหมาะสำหรับตรวจจับวัตถุตามเฉดสี',
+        cs_gray: 'สูตร Gray = 0.299R + 0.587G + 0.114B ใช้ใน Canny, Threshold และ Haar Cascade',
+        roi_warn: 'ข้อควรจำสำคัญ: การตัดภาพ (ROI) ด้วย NumPy Slicing ใช้ลำดับ img[y1:y2, x1:x2] (แถว/สูง มาก่อน คอลัมน์/กว้าง) และ Slicing ไม่ได้คัดลอกข้อมูลใหม่ หากจะแก้ไขโดยไม่กระทบภาพต้นฉบับต้องใช้ .copy() ส่วน cv2.resize() ใช้ลำดับ (width, height) ซึ่งสลับกับ img.shape',
+        sim_kicker: 'INTERACTIVE SIMULATOR',
+        sim_title: 'Image Matrix & Color Channel Explorer (คลิกดูค่าพิกเซล / ลากเมาส์เพื่อทำ ROI Slicing)',
+        sim_inst: 'คลิกที่พิกเซลใดก็ได้บนตาราง 12x12 เพื่อตรวจสอบค่า [B, G, R], RGB, Grayscale และ HSV หรือกดค้างแล้วลากเมาส์เพื่อเลือกพื้นที่ Region of Interest (ROI) แบบ Real-time',
+        m_rgb: 'ภาพปกติ (RGB View)', m_bgr: 'สลับช่องสี BGR (สีเพี้ยนเมื่อไม่แปลง)', m_gray: 'Grayscale (1 Channel)',
+        insp_pixel: 'ข้อมูลพิกเซลที่เลือก (Pixel Inspector)', insp_note: 'แถว (Row/Y) มาก่อน คอลัมน์ (Col/X)',
+        insp_roi: 'ผลลัพธ์การตัดภาพด้วย Array Slicing (ROI)',
+        roi_hint: 'ลากเมาส์บนตารางด้านซ้ายเพื่อเปลี่ยนช่วง y1:y2 และ x1:x2 ภาพ ROI ที่ตัดได้จะอัปเดตทันที',
+        s5_h2: 'ฟังก์ชันหลักของ OpenCV และเฉลยปฏิบัติการ (Lab 1–3)',
+        s5_p1: 'สูตรสำคัญในการแสดงภาพคือ imread() + imshow() + waitKey() + destroyAllWindows() และสำหรับการเปิดกล้องแบบ Real-time ต้องคืนทรัพยากรด้วย cap.release() ในบล็อก finally เสมอ',
+        lab1a_h: 'เฉลย Part A: โหลดภาพและตัด ROI (lab1_image.py)',
+        lab1b_h: 'เฉลย Part B: เปิดกล้อง Webcam (lab1_webcam.py)',
+        trouble_h: 'การแก้ไขปัญหาที่พบบ่อยใน Session 1',
+        tr_sym: 'อาการที่พบ', tr_cause: 'สาเหตุหลัก', tr_fix: 'แนวทางแก้ไข',
+        tr1_c: 'Path ผิด หรือไฟล์อยู่คนละโฟลเดอร์', tr1_f: 'ตรวจสอบด้วย os.path.exists() และใช้ชื่อไฟล์ภาษาอังกฤษ',
+        tr2_c: 'กล้องถูกแอปอื่นใช้งานอยู่หรือ index ผิด', tr2_f: 'ปิด Zoom/Teams ลองเปลี่ยนเป็น VideoCapture(1) และเช็คสิทธิ์กล้อง',
+        tr3_s: 'หน้าต่างค้างหรือไม่แสดงภาพ', tr3_c: 'ลืม waitKey() หรือใช้ waitKey(0) ในลูปวิดีโอ', tr3_f: 'ใช้ waitKey(1) ในลูปวิดีโอ และปิดท้ายด้วย destroyAllWindows()',
+        tr4_c: 'ยังไม่ได้เปิดใช้งาน venv หรือ pip คนละตัว', tr4_f: 'activate venv ก่อนแล้วรัน python -m pip install opencv-python',
+        btn_copy: 'คัดลอกโค้ด', btn_copied: 'คัดลอกแล้ว',
+        prev_page: 'กลับหน้าหลัก', next_page: 'ถัดไป: Session 2 (Image Processing)',
+        footer_text: 'Computer Vision Workshop Series — Session 1: Setup & Computer Vision Basics'
+      },
+      en: {
+        nav_home: 'Home', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Setup & Computer Vision Basics',
+        page_sub: 'Understand how computers represent images as numeric arrays, configure VSCode and Virtual Environments, review Python essentials, explore NumPy color spaces (BGR/RGB/HSV/Grayscale), and master core OpenCV I/O.',
+        toc_1: '1. CV Basics & VSCode', toc_2: '2. Terminal & venv', toc_3: '3. Python Refresher', toc_4: '4. NumPy Matrix & Simulator', toc_5: '5. OpenCV & Labs',
+        s1_h2: 'What is Computer Vision & Core Course Tool Stack',
+        s1_p1: 'Computer Vision is the branch of AI that enables computers to perceive and interpret visual information from images and video. Real-world applications include smart CCTV security, automatic license plate recognition (OCR), and Face ID authentication.',
+        tool_vscode: 'Code Editor available at code.visualstudio.com. On Windows, check both "Add to PATH" and "Add Open with Code" during installation.',
+        tool_python: 'Primary language throughout the workshop. Clean syntax with rich libraries for AI and Computer Vision.',
+        tool_opencv: 'Open Source Computer Vision Library developed by Intel since 1999 with 2,500+ algorithms and real-time performance.',
+        s1_dl_title: 'Required Downloads, Why LTS / Stable & Environment PATH',
+        s1_dl_c1: 'Software', s1_dl_c2: 'Download Link', s1_dl_c3: 'Recommended Installer & PATH Setup',
+        s1_dl_py: 'Choose a stable release (3.11/3.12) for OpenCV/MediaPipe wheels — On Windows, check "Add python.exe to PATH"',
+        s1_dl_vs: 'On Windows, choose User Installer x64 and check "Add to PATH" and "Add Open with Code"',
+        s1_dl_git: 'Install for Git version control (commit/push) and to get Git Bash on Windows',
+        s1_dl_tes: 'On Windows, install 64-bit + Thai language data and add folder to PATH (Session 3 & Project C)',
+        s1_dl_node: 'Always select LTS (Long-Term Support) for long-term stability when extending Web Apps',
+        s1_lts_path_note: 'Why LTS/Stable & PATH: LTS/Stable releases provide pre-built wheels for CV libraries without C++ compilation errors. Environment PATH tells your OS where python, pip, git, and tesseract live so you can invoke them from any terminal directory.',
+        s1_global_local_note: 'Global vs Local Environment (venv): Global Python is shared system-wide and prone to dependency conflicts. Local (venv) isolates each project. Across different OSes and AI coding assistants (ChatGPT/Gemini/Claude/Copilot), always confirm (venv) is active before pip install, exclude venv/ from Git, and share requirements.txt instead.',
+        ext_title: 'Recommended VSCode Extensions for This Project (Python, Web/HTML & Git)',
+        ext_1: 'Python (Microsoft), Pylance (IntelliSense/Type Check), Ruff (fast Python Linter & PEP 8 Formatter), and Python Indent',
+        ext_2: 'Live Server (instant localhost preview), Auto Rename Tag, Path Intellisense (file path autocomplete), HTMLHint, and Prettier',
+        ext_3: 'Error Lens (inline error display), GitLens (Git history & diff), and Markdown Preview Enhanced (live README.md preview)',
+        s2_h2: 'Integrated Terminal & Virtual Environment (venv)',
+        s2_p1: 'Open the VSCode Integrated Terminal using Ctrl + ` (Backtick) or View > Terminal. Using a Virtual Environment (venv) isolates each project dependencies to prevent version conflicts and protect your global OS Python installation.',
+        th_cmd: 'Command', th_purpose: 'Purpose',
+        cmd_cd: 'Change current working directory', cmd_ls: 'List files and folders in current directory',
+        cmd_py: 'Execute a Python script', cmd_pip: 'Install packages into the active venv', cmd_cls: 'Clear terminal output screen',
+        switcher_title: 'Terminal Command Switcher (Select by OS / Shell)',
+        paste_rule_tip: 'Execution Rule (Important): Run commands one line at a time (Line-by-Line) rather than pasting the entire block at once because: (1) if venv creation or activation fails, subsequent pip install commands will silently pollute global Python; (2) in CMD and PowerShell, activate switches shell context so chained pasted lines may fail or skip; (3) # comments fail in CMD while REM fails in Bash/Git Bash. Always verify (venv) appears in your prompt before running pip install.',
+        shell_matrix_title: 'Shell, Path Separator (/ vs \\), and venv Folder Comparison',
+        sm_shell: 'Shell / Environment', sm_slash: 'Path Separator', sm_py: 'Python Command', sm_act: 'Activate venv Command', sm_note: 'Key Notes',
+        sm_n1: 'Modern macOS defaults to Zsh; commands are identical to Bash',
+        sm_n2: 'Uses Unix forward slash (/), but Windows venv folder is Scripts (not bin)',
+        sm_n3: 'If blocked by ExecutionPolicy, run Set-ExecutionPolicy -Scope CurrentUser RemoteSigned',
+        sm_n4: 'Does not support # comments (uses REM); always execute line by line',
+        sm_n5: 'Uses Linux syntax, but webcam and cv2.imshow() require extra usbipd-win/WSLg setup; prefer native Windows shells for camera labs',
+        venv_tip: 'Tip: When venv is active, (venv) appears at the start of your terminal prompt. Never install both opencv-python and opencv-contrib-python in the same environment.',
+        s3_h2: 'Python Refresher for Computer Vision',
+        py_types_h: 'Data Types & Structures',
+        py_t1: 'Strings, integers, floats, and booleans', py_t2: 'Ordered 0-indexed sequences using .append(), .remove(), len()',
+        py_t3: 'Key-Value pairs with O(1) lookup using .get(), .items()', py_t4: 'Conditional branching using 4-space indentation',
+        py_loop_h: 'Loops & Functions for Video Processing',
+        py_l1: 'Iterate with element indices', py_l2: 'Standard real-time webcam frame loop pattern',
+        py_l3: 'Modular single-responsibility helper functions', py_l4: 'Returns frame status boolean and ndarray image',
+        s4_h2: 'Image as NumPy Array (H, W, C), Color Spaces & ROI Slicing',
+        s4_p1: 'To a computer, a digital image is a uint8 (0-255) numeric matrix. In OpenCV, color images have shape (Height, Width, 3) in BGR order rather than RGB. Grayscale images use 1 channel, saving 66% memory and running up to 3x faster.',
+        cs_bgr: 'B=0, G=1, R=2. Pure red is (0, 0, 255). Default format in cv2.',
+        cs_rgb: 'R=0, G=1, B=2. Used by Matplotlib, Web, and MediaPipe. Convert via COLOR_BGR2RGB.',
+        cs_hsv: 'Hue (0-179), Saturation (0-255), Value (0-255). Ideal for color-based filtering.',
+        cs_gray: 'Gray = 0.299R + 0.587G + 0.114B. Required by Canny, Thresholding, and Haar Cascade.',
+        roi_warn: 'Critical Rule: NumPy ROI slicing uses img[y1:y2, x1:x2] (Row/Height first, Column/Width second). Slicing returns a view, not a copy — call .copy() to avoid mutating the original image. Note that cv2.resize() takes (width, height).',
+        sim_kicker: 'INTERACTIVE SIMULATOR',
+        sim_title: 'Image Matrix & Color Channel Explorer (Click Pixel / Drag to Slice ROI)',
+        sim_inst: 'Click any cell on the 12x12 grid to inspect its [B, G, R], RGB, Grayscale, and HSV values, or click and drag to select a Region of Interest (ROI) in real time.',
+        m_rgb: 'Normal (RGB View)', m_bgr: 'Swapped BGR (Unconverted)', m_gray: 'Grayscale (1 Channel)',
+        insp_pixel: 'Selected Pixel Inspector', insp_note: 'Row (Y) comes before Column (X)',
+        insp_roi: 'Live Array Slicing (ROI) Result',
+        roi_hint: 'Drag across the left matrix grid to adjust y1:y2 and x1:x2. The cropped ROI preview updates immediately.',
+        s5_h2: 'Core OpenCV Functions & Lab Solutions (Labs 1-3)',
+        s5_p1: 'Always pair imshow() with waitKey() and destroyAllWindows(). For live webcam loops, wrap execution in try-finally so cap.release() always frees the hardware camera.',
+        lab1a_h: 'Part A Solution: Read & Crop ROI (lab1_image.py)',
+        lab1b_h: 'Part B Solution: Live Webcam (lab1_webcam.py)',
+        trouble_h: 'Session 1 Common Troubleshooting',
+        tr_sym: 'Symptom', tr_cause: 'Root Cause', tr_fix: 'Solution',
+        tr1_c: 'Wrong file path or working directory', tr1_f: 'Check with os.path.exists() and avoid non-ASCII paths',
+        tr2_c: 'Camera in use by another app or wrong index', tr2_f: 'Close Zoom/Teams, try VideoCapture(1), and check OS camera permissions',
+        tr3_s: 'Window freezes or stays blank', tr3_c: 'Missing waitKey() or using waitKey(0) inside video loop', tr3_f: 'Use waitKey(1) in video loops and call destroyAllWindows() on exit',
+        tr4_c: 'venv not activated or mismatched pip', tr4_f: 'Activate venv first, then run python -m pip install opencv-python',
+        btn_copy: 'Copy Code', btn_copied: 'Copied',
+        prev_page: 'Back to Home', next_page: 'Next: Session 2 (Image Processing)',
+        footer_text: 'Computer Vision Workshop Series — Session 1: Setup & Computer Vision Basics'
+      }
+    };
+
+    const OS_COMMANDS = {
+      bash: `# 1. Create virtual environment
+python3 -m venv venv
+
+# 2. Activate virtual environment
+source venv/bin/activate
+
+# 3. Upgrade pip & install core packages
+python -m pip install --upgrade pip
+pip install opencv-python numpy
+
+# 4. Export dependencies
+pip freeze > requirements.txt`,
+      gitbash: `# 1. Create virtual environment (Windows Python inside Git Bash)
+python -m venv venv
+
+# 2. Activate virtual environment (Note: forward slash / with Windows 'Scripts' folder)
+source venv/Scripts/activate
+
+# 3. Verify (venv) appears in prompt, then upgrade pip & install core packages
+python -m pip install --upgrade pip
+pip install opencv-python numpy
+
+# 4. Export dependencies
+pip freeze > requirements.txt`,
+      powershell: `# 1. Create virtual environment
+python -m venv venv
+
+# 2. Activate virtual environment (if blocked, run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned)
+.\\venv\\Scripts\\Activate.ps1
+
+# 3. Upgrade pip & install core packages
+python -m pip install --upgrade pip
+pip install opencv-python numpy
+
+# 4. Export dependencies
+pip freeze > requirements.txt`,
+      cmd: `REM 1. Create virtual environment
+python -m venv venv
+
+REM 2. Activate virtual environment
+venv\\Scripts\\activate.bat
+
+REM 3. Upgrade pip & install core packages
+python -m pip install --upgrade pip
+pip install opencv-python numpy
+
+REM 4. Export dependencies
+pip freeze > requirements.txt`
+    };
+
+    let currentLang = 'th';
+    let currentOS = 'bash';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('cv_workshop_lang', lang); } catch (e) {}
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+      });
+    }
+
+    function setOS(os) {
+      currentOS = os;
+      document.querySelectorAll('.tab-btn[data-os]').forEach(btn => btn.classList.toggle('active', btn.dataset.os === os));
+      document.getElementById('os-label').textContent = os + ' — venv & OpenCV setup';
+      document.getElementById('os-code').textContent = OS_COMMANDS[os];
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        btn.textContent = I18N[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].btn_copy; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); cb();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+    document.querySelectorAll('.tab-btn[data-os]').forEach(b => b.addEventListener('click', () => setOS(b.dataset.os)));
+    document.getElementById('copy-os-btn').addEventListener('click', e => copyText(OS_COMMANDS[currentOS], e.currentTarget));
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (el) copyText(el.textContent, btn);
+      });
+    });
+
+    // === INTERACTIVE SIMULATOR: 12x12 Image Matrix & ROI Slicing ===
+    const GRID = 12;
+    const CELL = 32;
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    const roiCanvas = document.getElementById('roiCanvas');
+    const roiCtx = roiCanvas.getContext('2d');
+
+    // Generate deterministic vivid 12x12 RGB image (sky, sun, red house/car, green grass)
+    const pixels = [];
+    for (let y = 0; y < GRID; y++) {
+      const row = [];
+      for (let x = 0; x < GRID; x++) {
+        let r = 186, g = 230, b = 253; // sky blue
+        if (y >= 9) { r = 34; g = 197; b = 94; } // grass green
+        if (x >= 1 && x <= 3 && y >= 1 && y <= 3) { r = 250; g = 204; b = 21; } // yellow sun
+        if (x >= 5 && x <= 10 && y >= 5 && y <= 8) { r = 239; g = 68; b = 68; } // red block
+        if (x >= 6 && x <= 9 && y === 6) { r = 224; g = 242; b = 254; } // window
+        if (x >= 7 && x <= 8 && y >= 7 && y <= 8) { r = 30; g = 41; b = 59; } // dark door
+        if (x >= 2 && x <= 3 && y >= 6 && y <= 8) { r = 14; g = 165; b = 233; } // blue sign
+        row.push([r, g, b]);
+      }
+      pixels.push(row);
+    }
+
+    let viewMode = 'rgb';
+    let selY = 5, selX = 6;
+    let roi = { y1: 4, y2: 9, x1: 5, x2: 11 };
+    let dragging = false;
+    let dragStart = null;
+
+    function rgbToGray(r, g, b) {
+      return Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    }
+
+    function rgbToOpenCVHSV(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = 60 * (((gn - bn) / d) % 6);
+        else if (max === gn) h = 60 * ((bn - rn) / d + 2);
+        else h = 60 * ((rn - gn) / d + 4);
+      }
+      if (h < 0) h += 360;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+      return [Math.round(h / 2), Math.round(s * 255), Math.round(v * 255)];
+    }
+
+    function getDisplayColor(r, g, b) {
+      if (viewMode === 'rgb') return `rgb(${r},${g},${b})`;
+      if (viewMode === 'bgr_swap') return `rgb(${b},${g},${r})`;
+      if (viewMode === 'gray') {
+        const gr = rgbToGray(r, g, b);
+        return `rgb(${gr},${gr},${gr})`;
+      }
+      if (viewMode === 'b') return `rgb(0,0,${b})`;
+      if (viewMode === 'g') return `rgb(0,${g},0)`;
+      if (viewMode === 'r') return `rgb(${r},0,0)`;
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function renderMatrix() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          const [r, g, b] = pixels[y][x];
+          ctx.fillStyle = getDisplayColor(r, g, b);
+          ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL - 1, CELL - 1);
+        }
+      }
+      // Draw ROI box
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 3]);
+      ctx.strokeRect(
+        roi.x1 * CELL + 1.5,
+        roi.y1 * CELL + 1.5,
+        (roi.x2 - roi.x1) * CELL - 3,
+        (roi.y2 - roi.y1) * CELL - 3
+      );
+      ctx.setLineDash([]);
+
+      // Highlight selected pixel
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(selX * CELL + 2, selY * CELL + 2, CELL - 4, CELL - 4);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(selX * CELL + 4, selY * CELL + 4, CELL - 8, CELL - 8);
+
+      // Update shape label
+      const isSingle = (viewMode === 'gray' || viewMode === 'b' || viewMode === 'g' || viewMode === 'r');
+      document.getElementById('matrixShapeLabel').textContent = isSingle
+        ? 'img.shape = (12, 12) | 1 channel | dtype = uint8'
+        : 'img.shape = (12, 12, 3) | 3 channels | dtype = uint8';
+
+      updateInspector();
+      renderROI();
+    }
+
+    function updateInspector() {
+      const [r, g, b] = pixels[selY][selX];
+      const gr = rgbToGray(r, g, b);
+      const [h, s, v] = rgbToOpenCVHSV(r, g, b);
+      document.getElementById('pixelSwatch').style.background = getDisplayColor(r, g, b);
+      document.getElementById('pixelCoord').textContent = `img[y=${selY}, x=${selX}]`;
+      document.getElementById('valBGR').textContent = `OpenCV [B, G, R]: [${b}, ${g}, ${r}]`;
+      document.getElementById('valRGB').textContent = `Standard [R, G, B]: [${r}, ${g}, ${b}]`;
+      document.getElementById('valGray').textContent = `Grayscale (0.299R+0.587G+0.114B): ${gr}`;
+      document.getElementById('valHSV').textContent = `OpenCV HSV (H:0-179, S, V): [${h}, ${s}, ${v}]`;
+    }
+
+    function renderROI() {
+      const rh = roi.y2 - roi.y1;
+      const rw = roi.x2 - roi.x1;
+      const isSingle = (viewMode === 'gray' || viewMode === 'b' || viewMode === 'g' || viewMode === 'r');
+      document.getElementById('roiCodeLine').textContent = `roi = img[${roi.y1}:${roi.y2}, ${roi.x1}:${roi.x2}].copy()`;
+      document.getElementById('roiShapeLine').textContent = isSingle
+        ? `roi.shape = (${rh}, ${rw})  # Height=${rh}, Width=${rw}`
+        : `roi.shape = (${rh}, ${rw}, 3)  # Height=${rh}, Width=${rw}`;
+
+      roiCtx.clearRect(0, 0, roiCanvas.width, roiCanvas.height);
+      const cw = roiCanvas.width / Math.max(rw, 1);
+      const ch = roiCanvas.height / Math.max(rh, 1);
+      for (let y = 0; y < rh; y++) {
+        for (let x = 0; x < rw; x++) {
+          const [r, g, b] = pixels[roi.y1 + y][roi.x1 + x];
+          roiCtx.fillStyle = getDisplayColor(r, g, b);
+          roiCtx.fillRect(x * cw, y * ch, Math.ceil(cw), Math.ceil(ch));
+        }
+      }
+    }
+
+    function getCellFromEvent(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const cx = Math.floor(((evt.clientX - rect.left) * scaleX) / CELL);
+      const cy = Math.floor(((evt.clientY - rect.top) * scaleY) / CELL);
+      return {
+        x: Math.max(0, Math.min(GRID - 1, cx)),
+        y: Math.max(0, Math.min(GRID - 1, cy))
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const c = getCellFromEvent(e);
+      selX = c.x; selY = c.y;
+      dragging = true;
+      dragStart = c;
+      renderMatrix();
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      if (!dragging || !dragStart) return;
+      const c = getCellFromEvent(e);
+      roi = {
+        y1: Math.min(dragStart.y, c.y),
+        y2: Math.max(dragStart.y, c.y) + 1,
+        x1: Math.min(dragStart.x, c.x),
+        x2: Math.max(dragStart.x, c.x) + 1
+      };
+      renderMatrix();
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderMatrix();
+      });
+    });
+
+    try {
+      const saved = localStorage.getItem('cv_workshop_lang');
+      if (saved === 'th' || saved === 'en') currentLang = saved;
+    } catch (e) {}
+    setLanguage(currentLang);
+    setOS('bash');
+    renderMatrix();
+  </script>
+</body>
+</html>

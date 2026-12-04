@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 4: Final Project &amp; Showcase — CV Workshop Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans Thai', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 15px; }
+    code, pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .nav-link:hover { background: var(--bg); color: var(--text); text-decoration: none; }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); flex-shrink: 0; }
+    .lang-btn { border: none; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 600; font-family: inherit; color: var(--text-muted); cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #FFF; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    .page-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); background: var(--primary-soft); border: 1px solid #BAE6FD; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .page-header h1 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); max-width: 780px; }
+    .toc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .toc-pill { font-size: 12.5px; font-weight: 500; color: var(--text-muted); background: var(--bg); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px; }
+    .toc-pill:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; margin-bottom: 22px; }
+    .section-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); text-transform: uppercase; margin-bottom: 4px; }
+    .section h2 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .section h3 { font-size: 16px; font-weight: 700; margin: 18px 0 8px; }
+    .section p { color: var(--text-muted); margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+    .subcard h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .subcard p, .subcard li { font-size: 13.5px; color: var(--text-muted); }
+    .subcard ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    .callout { background: var(--primary-soft); border: 1px solid #BAE6FD; border-left: 3px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 16px; margin: 14px 0; font-size: 13.8px; color: #0C4A6E; }
+
+    .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .code-wrap { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); border: 1px solid #1E293B; overflow: hidden; margin: 12px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #1E293B; border-bottom: 1px solid #334155; font-size: 12px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .copy-btn { background: #334155; color: #F8FAFC; border: 1px solid #475569; padding: 3px 10px; border-radius: 4px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    pre.code-body { padding: 14px 16px; overflow-x: auto; font-size: 12.4px; line-height: 1.58; }
+
+    .pill-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12.8px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .pill-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    /* Interactive Architecture Tree */
+    .sim-box { border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); padding: 20px; margin-top: 14px; }
+    .tree-grid { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 18px; align-items: start; }
+    .tree-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; display: grid; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .tree-item { border: none; background: transparent; text-align: left; padding: 7px 10px; border-radius: 4px; cursor: pointer; color: var(--text); font-family: inherit; font-size: 13px; display: flex; justify-content: space-between; }
+    .tree-item:hover { background: var(--bg); }
+    .tree-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .tree-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+
+    /* Smooth & Cooldown Canvas */
+    #smoothCanvas { width: 100%; height: auto; display: block; background: #FFFFFF; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: crosshair; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .progress-track { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 14px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s; }
+    .check-list { display: grid; gap: 8px; }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13.8px; }
+    .check-item input { margin-top: 3px; accent-color: var(--primary); }
+    .check-item.done { background: var(--success-soft); border-color: #A7F3D0; color: #065F46; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: inherit; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-primary:hover { background: #0369A1; color: #FFF; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 13px; color: var(--text-subtle); }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .tree-grid { grid-template-columns: 1fr; }
+      .section { padding: 20px 18px; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span>CV Workshop Series</span>
+      </a>
+      <nav class="nav-links" aria-label="Course Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">หน้าหลัก</a>
+        <a href="session1.html" class="nav-link" data-i18n="nav_s1">Session 1</a>
+        <a href="session2.html" class="nav-link" data-i18n="nav_s2">Session 2</a>
+        <a href="session3.html" class="nav-link" data-i18n="nav_s3">Session 3</a>
+        <a href="session4.html" class="nav-link active" data-i18n="nav_s4">Session 4</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="page-header">
+      <span class="badge">SESSION 4 OF 4</span>
+      <h1 data-i18n="page_title">Final Project &amp; Showcase (เลือก 1 โปรเจกต์แล้วสร้างให้เสร็จจริง)</h1>
+      <p data-i18n="page_sub">วางโครงสร้างโปรเจกต์มาตรฐาน ปรับจูน FPS แก้ปัญหาที่พบบ่อย ศึกษาโค้ดฉบับเต็มทั้ง 3 โปรเจกต์ (Hand Skeleton, Face Recognition, License Plate OCR) ทดลองปรับค่า SMOOTH/COOLDOWN และตรวจสอบความพร้อมตามเกณฑ์คะแนน</p>
+      <div class="toc-bar">
+        <a href="#decision" class="toc-pill" data-i18n="toc_1">1. Decision Matrix &amp; Architecture</a>
+        <a href="#perf" class="toc-pill" data-i18n="toc_2">2. FPS &amp; Common Pitfalls</a>
+        <a href="#smooth-sim" class="toc-pill" data-i18n="toc_3">3. SMOOTH &amp; COOLDOWN Simulator</a>
+        <a href="#fullcode" class="toc-pill" data-i18n="toc_4">4. Full Code (Projects A, B, C)</a>
+        <a href="#checklist" class="toc-pill" data-i18n="toc_5">5. Must-Have Checklist &amp; Rubric</a>
+      </div>
+    </header>
+
+    <!-- Part 1: Decision Matrix & Interactive Folder Architecture Explorer -->
+    <section class="section" id="decision">
+      <div class="section-kicker">PART 1 — PROJECT DECISION MATRIX &amp; ARCHITECTURE EXPLORER</div>
+      <h2 data-i18n="p1_h2">ตารางเปรียบเทียบ 3 โปรเจกต์ และแผนผังโครงสร้างโฟลเดอร์มาตรฐาน</h2>
+      <p data-i18n="p1_p1">หัวใจของ Session 4 คือ "เสร็จและรันได้" สำคัญกว่า "สมบูรณ์แบบแต่รันไม่ได้" หากมีเวลาน้อยหรือเพิ่งเริ่มต้น แนะนำ Project A เพราะติดตั้งง่ายและเห็นผลเร็วที่สุด</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_aspect">หัวข้อ</th>
+              <th>Project A: Hand Skeleton</th>
+              <th>Project B: Face Recognition</th>
+              <th>Project C: License Plate OCR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="r_lib">ไลบรารีหลัก</td><td><code>mediapipe, pyautogui</code></td><td><code>face_recognition</code> / <code>OpenCV LBPH</code></td><td><code>pytesseract, imutils</code></td></tr>
+            <tr><td data-i18n="r_prep">สิ่งที่ต้องเตรียม</td><td data-i18n="ra_prep">เว็บแคม</td><td data-i18n="rb_prep">รูปใบหน้า 3–5 คน</td><td data-i18n="rc_prep">รูปรถ / ป้ายทะเบียน</td></tr>
+            <tr><td data-i18n="r_inst">ความยากติดตั้ง</td><td data-i18n="ra_inst">ง่าย</td><td data-i18n="rb_inst">มี 2 ทางเลือก (dlib / LBPH)</td><td data-i18n="rc_inst">ปานกลาง (ต้องลง Tesseract)</td></tr>
+            <tr><td data-i18n="r_code">ความยากโค้ด</td><td data-i18n="ra_code">ปานกลาง</td><td data-i18n="rb_code">ง่าย</td><td data-i18n="rc_code">ยาก (ต้องจูนพารามิเตอร์เยอะ)</td></tr>
+            <tr><td>Output</td><td data-i18n="ra_out">ควบคุมเมาส์ / คีย์บอร์ด</td><td><code>attendance.csv</code></td><td><code>plates.csv</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-box">
+        <div class="section-kicker">INTERACTIVE ARCHITECTURE EXPLORER</div>
+        <h3 style="margin-top:2px;" data-i18n="arch_h">คลิกที่โฟลเดอร์หรือไฟล์ในโครงสร้างโปรเจกต์เพื่อดูรายละเอียดและกติกา</h3>
+        <div class="tree-grid">
+          <div class="tree-list" id="archTree">
+            <button type="button" class="tree-item active" data-node="venv"><span>├── venv/</span><span>[Do not zip]</span></button>
+            <button type="button" class="tree-item" data-node="data"><span>├── data/</span><span>[Inputs]</span></button>
+            <button type="button" class="tree-item" data-node="known_faces"><span>├── known_faces/</span><span>[Project B]</span></button>
+            <button type="button" class="tree-item" data-node="output"><span>├── output/</span><span>[Results]</span></button>
+            <button type="button" class="tree-item" data-node="main"><span>├── main.py</span><span>[Entry]</span></button>
+            <button type="button" class="tree-item" data-node="utils"><span>├── utils.py</span><span>[Helpers]</span></button>
+            <button type="button" class="tree-item" data-node="req"><span>├── requirements.txt</span><span>[Deps]</span></button>
+            <button type="button" class="tree-item" data-node="readme"><span>└── README.md</span><span>[Docs]</span></button>
+          </div>
+          <div class="tree-detail">
+            <h4 id="nodeTitle" style="font-size:15.5px;margin-bottom:6px;color:var(--primary);">venv/</h4>
+            <p id="nodeDesc" style="font-size:14px;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div class="code-wrap" style="margin:0;">
+              <div class="code-header"><span id="nodeRuleLabel">Rule / Example</span></div>
+              <pre class="code-body" id="nodeSnippet"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: FPS Optimization & Common Pitfalls -->
+    <section class="section" id="perf">
+      <div class="section-kicker">PART 2 — PERFORMANCE &amp; COMMON PITFALLS</div>
+      <h2 data-i18n="p2_h2">การวัดและเพิ่มประสิทธิภาพ FPS (เป้าหมาย &gt;= 15 FPS) และปัญหาที่พบบ่อย</h2>
+      <div class="grid-2">
+        <div class="subcard">
+          <h4 data-i18n="fps_h">6 วิธีเพิ่ม FPS ที่ได้ผลจริง</h4>
+          <ul>
+            <li data-i18n="fps_1">ลดความละเอียดภาพก่อนประมวลผล (resize 0.25–0.5 เท่า หรือ 640x480)</li>
+            <li data-i18n="fps_2">ไม่ต้องประมวลผล AI ทุกเฟรม — ทำทุก 2–3 เฟรมก็เพียงพอ</li>
+            <li data-i18n="fps_3">ห้ามเรียก imread() หรือโหลดโมเดลซ้ำในลูป while ให้โหลดนอกลูป</li>
+            <li data-i18n="fps_4">แปลงเป็น Grayscale ก่อนประมวลผลเพื่อลดข้อมูลลง 3 เท่า</li>
+            <li data-i18n="fps_5">ปิดหน้าต่าง imshow ที่ไม่จำเป็นออกตอน Demo</li>
+            <li data-i18n="fps_6">เก็บผลลัพธ์เดิมไว้ใช้วาดซ้ำในเฟรมที่ข้ามการคำนวณ</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h4 data-i18n="pit_h">ปัญหาที่พบบ่อยที่สุดและวิธีแก้</h4>
+          <ul>
+            <li><strong>Blank window:</strong> <span data-i18n="pit_1">ลืม cv2.waitKey(1) ในลูป</span></li>
+            <li><strong>Camera fail:</strong> <span data-i18n="pit_2">ลอง VideoCapture(1) และปิด Zoom/Teams</span></li>
+            <li><strong>MediaPipe misses hand:</strong> <span data-i18n="pit_3">ลืมแปลง cv2.COLOR_BGR2RGB ก่อน process()</span></li>
+            <li><strong>Garbage OCR:</strong> <span data-i18n="pit_4">ลืมขยายภาพ 2x และ Gray -&gt; Blur -&gt; OTSU</span></li>
+            <li><strong>Mouse uncontrollable:</strong> <span data-i18n="pit_5">ใส่ SMOOTH + COOLDOWN และเปิด FAILSAFE = True</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3: SMOOTH & COOLDOWN Simulator -->
+    <section class="section" id="smooth-sim">
+      <div class="section-kicker">PART 3 — INTERACTIVE SMOOTH &amp; COOLDOWN SIMULATOR</div>
+      <h2 data-i18n="p3_h2">ตัวจำลองการปรับค่า SMOOTH และ COOLDOWN (Project A)</h2>
+      <p data-i18n="p3_p1">เลื่อนเมาส์ภายในกรอบด้านล่าง (ระบบจะจำลองสัญญาณรบกวนมือสั่นแบบสุ่ม) เพื่อเปรียบเทียบจุดสีแดง (พิกัดดิบจากกล้อง) กับจุดสีฟ้า (พิกัดหลังผ่านสูตร Smoothing) และกดปุ่มจำลอง Pinch รัวๆ เพื่อดูการทำงานของ COOLDOWN</p>
+
+      <div class="sim-box">
+        <div class="grid-2">
+          <div>
+            <canvas id="smoothCanvas" width="440" height="260"></canvas>
+            <div style="font-size:12px;color:var(--text-subtle);margin-top:6px;font-family:'JetBrains Mono',monospace;">
+              Red = Raw Noisy Fingertip | Blue = Smoothed Cursor (cur = prev + (sx - prev) / SMOOTH)
+            </div>
+          </div>
+          <div>
+            <div class="subcard" style="background:var(--surface);margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px;">
+                <span>SMOOTH (1 = Raw, 5 = Balanced, 12 = Heavy Lag)</span>
+                <span style="color:var(--primary);font-family:'JetBrains Mono',monospace;" id="smoothVal">5</span>
+              </div>
+              <input type="range" id="slSmooth" min="1" max="15" step="1" value="5" />
+            </div>
+
+            <div class="subcard" style="background:var(--surface);margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px;">
+                <span>COOLDOWN (seconds)</span>
+                <span style="color:var(--primary);font-family:'JetBrains Mono',monospace;" id="cooldownVal">1.0 s</span>
+              </div>
+              <input type="range" id="slCooldown" min="0.2" max="2.5" step="0.1" value="1.0" />
+              <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="btnPinchTrigger" data-i18n="btn_pinch">จำลองท่า Pinch Click (กดรัวๆ)</button>
+                <span id="cooldownStatus" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text-muted);">Ready | Clicks: 0 (Blocked: 0)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 4: Full Code of All 3 Projects -->
+    <section class="section" id="fullcode">
+      <div class="section-kicker">PART 4 — COMPLETE SOURCE CODE (PROJECTS A, B, C)</div>
+      <h2 data-i18n="p4_h2">โค้ดฉบับเต็มของทั้ง 3 โปรเจกต์ทางเลือก (พร้อมไฟล์ใน starter_code/)</h2>
+      <div class="btn-row" id="projTabs">
+        <button type="button" class="pill-btn active" data-proj="projA">Project A: Hand Skeleton</button>
+        <button type="button" class="pill-btn" data-proj="projB1">Project B (Option A: face_recognition)</button>
+        <button type="button" class="pill-btn" data-proj="projB2">Project B (Option B: OpenCV LBPH)</button>
+        <button type="button" class="pill-btn" data-proj="projC">Project C: License Plate OCR</button>
+      </div>
+      <div class="callout" id="projNote"></div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span id="projFileLabel">starter_code/project_a_gesture_control/main.py</span>
+          <button type="button" class="copy-btn" id="copy-proj-btn" data-i18n="btn_copy">คัดลอกโค้ด</button>
+        </div>
+        <pre class="code-body" id="projCodeBox"></pre>
+      </div>
+    </section>
+
+    <!-- Part 5: Interactive Must-Have Checklist & Rubric -->
+    <section class="section" id="checklist">
+      <div class="section-kicker">PART 5 — INTERACTIVE MUST-HAVE CHECKLIST &amp; SCORING RUBRIC</div>
+      <h2 data-i18n="p5_h2">รายการตรวจสอบความพร้อม (Must-Have Checklist) และเกณฑ์คะแนน 100 คะแนน</h2>
+      <p data-i18n="p5_p1">เลือกโปรเจกต์ที่คุณทำแล้วติ๊กตรวจสอบแต่ละข้อให้ครบก่อนส่งงาน (ระบบบันทึกสถานะไว้ในเบราว์เซอร์อัตโนมัติ) ทำ Must-Have ให้ครบ 25 คะแนนก่อนทำ Bonus (+10)</p>
+
+      <div class="sim-box">
+        <div class="btn-row" id="chkProjBtns">
+          <button type="button" class="pill-btn active" data-chk="A">Project A Checklist</button>
+          <button type="button" class="pill-btn" data-chk="B">Project B Checklist</button>
+          <button type="button" class="pill-btn" data-chk="C">Project C Checklist</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;">
+          <span id="chkProgressLabel">ความคืบหน้า: 0 / 6 ข้อ</span>
+          <button type="button" class="pill-btn" id="resetChkBtn" data-i18n="btn_reset">รีเซ็ตรายการ</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="chkProgressFill"></div></div>
+        <div class="check-list" id="chkContainer"></div>
+      </div>
+
+      <h3 data-i18n="rubric_h">เกณฑ์การให้คะแนน (เต็ม 100 คะแนน + Bonus 10 คะแนน)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="rb_item">หัวข้อประเมิน</th>
+              <th data-i18n="rb_detail">รายละเอียดเกณฑ์</th>
+              <th data-i18n="rb_pts">คะแนน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="rb_1">โปรแกรมรันได้จริง</td><td data-i18n="rb_1d">รัน python main.py แล้วทำงานได้โดยไม่เกิด error</td><td><strong>30</strong></td></tr>
+            <tr><td data-i18n="rb_2">ทำครบ Must Have</td><td data-i18n="rb_2d">ทำได้ครบทุกข้อใน Checklist ของโปรเจกต์ที่เลือก</td><td><strong>25</strong></td></tr>
+            <tr><td data-i18n="rb_3">บันทึกผลลัพธ์</td><td data-i18n="rb_3d">มีไฟล์ CSV (attendance.csv / plates.csv) หรือภาพผลลัพธ์จริง</td><td><strong>15</strong></td></tr>
+            <tr><td data-i18n="rb_4">คุณภาพโค้ด</td><td data-i18n="rb_4d">แบ่งฟังก์ชัน ตั้งชื่อสื่อความหมาย และมีคอมเมนต์อธิบาย</td><td><strong>10</strong></td></tr>
+            <tr><td>README + Docs</td><td data-i18n="rb_5d">อธิบายวิธีติดตั้ง วิธีรัน และปัญหาที่เจอครบถ้วน</td><td><strong>10</strong></td></tr>
+            <tr><td data-i18n="rb_6">นำเสนอ Demo (5 นาที)</td><td data-i18n="rb_6d">เปิดตัว 0:30 -&gt; Pipeline 1:00 -&gt; Live Demo 2:00 -&gt; ปัญหา 1:00 -&gt; ต่อยอด 0:30</td><td><strong>10</strong></td></tr>
+            <tr><td>Bonus</td><td data-i18n="rb_7d">พัฒนาฟีเจอร์เพิ่มเติมจากที่กำหนด (คะแนนพิเศษ)</td><td><strong>+10</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="session3.html" class="btn" data-i18n="prev_page">ย้อนกลับ: Session 3</a>
+      <a href="index.html" class="btn btn-primary" data-i18n="next_page">กลับหน้าหลักหลักสูตร</a>
+    </div>
+  </main>
+
+  <footer>
+    <span data-i18n="footer_text">Computer Vision Workshop Series — Session 4: Final Project &amp; Showcase</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      th: {
+        nav_home: 'หน้าหลัก', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Final Project & Showcase (เลือก 1 โปรเจกต์แล้วสร้างให้เสร็จจริง)',
+        page_sub: 'วางโครงสร้างโปรเจกต์มาตรฐาน ปรับจูน FPS แก้ปัญหาที่พบบ่อย ศึกษาโค้ดฉบับเต็มทั้ง 3 โปรเจกต์ (Hand Skeleton, Face Recognition, License Plate OCR) ทดลองปรับค่า SMOOTH/COOLDOWN และตรวจสอบความพร้อมตามเกณฑ์คะแนน',
+        toc_1: '1. Decision Matrix & Architecture', toc_2: '2. FPS & Common Pitfalls', toc_3: '3. SMOOTH & COOLDOWN Simulator', toc_4: '4. Full Code (Projects A, B, C)', toc_5: '5. Must-Have Checklist & Rubric',
+        p1_h2: 'ตารางเปรียบเทียบ 3 โปรเจกต์ และแผนผังโครงสร้างโฟลเดอร์มาตรฐาน',
+        p1_p1: 'หัวใจของ Session 4 คือ "เสร็จและรันได้" สำคัญกว่า "สมบูรณ์แบบแต่รันไม่ได้" หากมีเวลาน้อยหรือเพิ่งเริ่มต้น แนะนำ Project A เพราะติดตั้งง่ายและเห็นผลเร็วที่สุด',
+        th_aspect: 'หัวข้อ', r_lib: 'ไลบรารีหลัก', r_prep: 'สิ่งที่ต้องเตรียม', r_inst: 'ความยากติดตั้ง', r_code: 'ความยากโค้ด',
+        ra_prep: 'เว็บแคม', rb_prep: 'รูปใบหน้า 3–5 คน', rc_prep: 'รูปรถ / ป้ายทะเบียน',
+        ra_inst: 'ง่าย', rb_inst: 'มี 2 ทางเลือก (dlib / LBPH)', rc_inst: 'ปานกลาง (ต้องลง Tesseract)',
+        ra_code: 'ปานกลาง', rb_code: 'ง่าย', rc_code: 'ยาก (ต้องจูนพารามิเตอร์เยอะ)', ra_out: 'ควบคุมเมาส์ / คีย์บอร์ด',
+        arch_h: 'คลิกที่โฟลเดอร์หรือไฟล์ในโครงสร้างโปรเจกต์เพื่อดูรายละเอียดและกติกา',
+        p2_h2: 'การวัดและเพิ่มประสิทธิภาพ FPS (เป้าหมาย >= 15 FPS) และปัญหาที่พบบ่อย',
+        fps_h: '6 วิธีเพิ่ม FPS ที่ได้ผลจริง',
+        fps_1: 'ลดความละเอียดภาพก่อนประมวลผล (resize 0.25–0.5 เท่า หรือ 640x480)',
+        fps_2: 'ไม่ต้องประมวลผล AI ทุกเฟรม — ทำทุก 2–3 เฟรมก็เพียงพอ',
+        fps_3: 'ห้ามเรียก imread() หรือโหลดโมเดลซ้ำในลูป while ให้โหลดนอกลูป',
+        fps_4: 'แปลงเป็น Grayscale ก่อนประมวลผลเพื่อลดข้อมูลลง 3 เท่า',
+        fps_5: 'ปิดหน้าต่าง imshow ที่ไม่จำเป็นออกตอน Demo',
+        fps_6: 'เก็บผลลัพธ์เดิมไว้ใช้วาดซ้ำในเฟรมที่ข้ามการคำนวณ',
+        pit_h: 'ปัญหาที่พบบ่อยที่สุดและวิธีแก้',
+        pit_1: 'ลืม cv2.waitKey(1) ในลูป', pit_2: 'ลอง VideoCapture(1) และปิด Zoom/Teams',
+        pit_3: 'ลืมแปลง cv2.COLOR_BGR2RGB ก่อน process()', pit_4: 'ลืมขยายภาพ 2x และ Gray -> Blur -> OTSU',
+        pit_5: 'ใส่ SMOOTH + COOLDOWN และเปิด FAILSAFE = True',
+        p3_h2: 'ตัวจำลองการปรับค่า SMOOTH และ COOLDOWN (Project A)',
+        p3_p1: 'เลื่อนเมาส์ภายในกรอบด้านล่าง (ระบบจะจำลองสัญญาณรบกวนมือสั่นแบบสุ่ม) เพื่อเปรียบเทียบจุดสีแดง (พิกัดดิบจากกล้อง) กับจุดสีฟ้า (พิกัดหลังผ่านสูตร Smoothing) และกดปุ่มจำลอง Pinch รัวๆ เพื่อดูการทำงานของ COOLDOWN',
+        btn_pinch: 'จำลองท่า Pinch Click (กดรัวๆ)',
+        p4_h2: 'โค้ดฉบับเต็มของทั้ง 3 โปรเจกต์ทางเลือก (พร้อมไฟล์ใน starter_code/)',
+        p5_h2: 'รายการตรวจสอบความพร้อม (Must-Have Checklist) และเกณฑ์คะแนน 100 คะแนน',
+        p5_p1: 'เลือกโปรเจกต์ที่คุณทำแล้วติ๊กตรวจสอบแต่ละข้อให้ครบก่อนส่งงาน (ระบบบันทึกสถานะไว้ในเบราว์เซอร์อัตโนมัติ) ทำ Must-Have ให้ครบ 25 คะแนนก่อนทำ Bonus (+10)',
+        btn_reset: 'รีเซ็ตรายการ', rubric_h: 'เกณฑ์การให้คะแนน (เต็ม 100 คะแนน + Bonus 10 คะแนน)',
+        rb_item: 'หัวข้อประเมิน', rb_detail: 'รายละเอียดเกณฑ์', rb_pts: 'คะแนน',
+        rb_1: 'โปรแกรมรันได้จริง', rb_1d: 'รัน python main.py แล้วทำงานได้โดยไม่เกิด error',
+        rb_2: 'ทำครบ Must Have', rb_2d: 'ทำได้ครบทุกข้อใน Checklist ของโปรเจกต์ที่เลือก',
+        rb_3: 'บันทึกผลลัพธ์', rb_3d: 'มีไฟล์ CSV (attendance.csv / plates.csv) หรือภาพผลลัพธ์จริง',
+        rb_4: 'คุณภาพโค้ด', rb_4d: 'แบ่งฟังก์ชัน ตั้งชื่อสื่อความหมาย และมีคอมเมนต์อธิบาย',
+        rb_5d: 'อธิบายวิธีติดตั้ง วิธีรัน และปัญหาที่เจอครบถ้วน',
+        rb_6: 'นำเสนอ Demo (5 นาที)', rb_6d: 'เปิดตัว 0:30 -> Pipeline 1:00 -> Live Demo 2:00 -> ปัญหา 1:00 -> ต่อยอด 0:30',
+        rb_7d: 'พัฒนาฟีเจอร์เพิ่มเติมจากที่กำหนด (คะแนนพิเศษ)',
+        btn_copy: 'คัดลอกโค้ด', btn_copied: 'คัดลอกแล้ว',
+        prev_page: 'ย้อนกลับ: Session 3', next_page: 'กลับหน้าหลักหลักสูตร',
+        footer_text: 'Computer Vision Workshop Series — Session 4: Final Project & Showcase'
+      },
+      en: {
+        nav_home: 'Home', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Final Project & Showcase (Build 1 Complete Project)',
+        page_sub: 'Apply standard project architecture, optimize FPS, resolve common pitfalls, study complete source code for all 3 tracks (Hand Skeleton, Face Recognition, License Plate OCR), test SMOOTH/COOLDOWN, and verify Must-Have criteria.',
+        toc_1: '1. Decision Matrix & Architecture', toc_2: '2. FPS & Common Pitfalls', toc_3: '3. SMOOTH & COOLDOWN Simulator', toc_4: '4. Full Code (Projects A, B, C)', toc_5: '5. Must-Have Checklist & Rubric',
+        p1_h2: '3-Project Comparison Matrix & Standard Folder Architecture',
+        p1_p1: 'Core principle of Session 4: "Complete and runnable" beats "perfect on paper but crashes." Choose Project A if you want the fastest setup and immediate visual feedback.',
+        th_aspect: 'Aspect', r_lib: 'Core Libraries', r_prep: 'Prerequisites', r_inst: 'Setup Difficulty', r_code: 'Coding Difficulty',
+        ra_prep: 'Webcam', rb_prep: '3-5 frontal face photos', rc_prep: 'Car / license plate images',
+        ra_inst: 'Easy', rb_inst: '2 options (dlib / LBPH)', rc_inst: 'Medium (Tesseract binary)',
+        ra_code: 'Medium', rb_code: 'Easy', rc_code: 'Hard (heavy tuning)', ra_out: 'Mouse / keyboard control',
+        arch_h: 'Click any folder or file in the project tree to inspect its role and rules',
+        p2_h2: 'FPS Measurement & Optimization (Target >= 15 FPS) & Common Pitfalls',
+        fps_h: '6 Practical FPS Optimization Techniques',
+        fps_1: 'Downscale frames before inference (resize 0.25-0.5x or 640x480)',
+        fps_2: 'Skip frames — run heavy AI detection every 2-3 frames',
+        fps_3: 'Load models and reference images once outside the while loop',
+        fps_4: 'Convert to Grayscale first to cut pixel data by 3x',
+        fps_5: 'Close unnecessary debug imshow windows during live demo',
+        fps_6: 'Cache and reuse previous detections between inference frames',
+        pit_h: 'Most Frequent Pitfalls & Quick Fixes',
+        pit_1: 'Missing cv2.waitKey(1) inside the frame loop', pit_2: 'Try VideoCapture(1) and close Zoom/Teams',
+        pit_3: 'Forgot cv2.COLOR_BGR2RGB before hands.process()', pit_4: 'Forgot 2x upscale and Gray -> Blur -> OTSU',
+        pit_5: 'Add SMOOTH + COOLDOWN and keep FAILSAFE = True',
+        p3_h2: 'Interactive SMOOTH & COOLDOWN Simulator (Project A)',
+        p3_p1: 'Move your pointer inside the box below (simulated webcam jitter is added) to compare the red raw fingertip point against the blue smoothed cursor, and rapidly click the Pinch button to observe COOLDOWN protection.',
+        btn_pinch: 'Trigger Pinch Click (Click Rapidly)',
+        p4_h2: 'Complete Source Code for All 3 Project Tracks (Bundled in starter_code/)',
+        p5_h2: 'Interactive Must-Have Checklist & 100-Point Scoring Rubric',
+        p5_p1: 'Select your chosen project and verify every Must-Have item before submission (state persists locally). Complete all Must-Haves (25 pts) before attempting Bonus features (+10 pts).',
+        btn_reset: 'Reset Checklist', rubric_h: 'Scoring Rubric (100 Points + 10 Bonus)',
+        rb_item: 'Criterion', rb_detail: 'Evaluation Details', rb_pts: 'Points',
+        rb_1: 'Runs Without Errors', rb_1d: 'python main.py executes cleanly with zero crashes',
+        rb_2: 'Must-Have Complete', rb_2d: 'Satisfies all Must-Have checklist items for the chosen project',
+        rb_3: 'Saved Output Evidence', rb_3d: 'Produces real CSV logs (attendance.csv / plates.csv) or output images',
+        rb_4: 'Code Quality', rb_4d: 'Modular functions, meaningful variable names, and clear comments',
+        rb_5d: 'Clear installation steps, run instructions, and documented troubleshooting',
+        rb_6: '5-Minute Showcase Demo', rb_6d: 'Intro 0:30 -> Pipeline 1:00 -> Live Demo 2:00 -> Challenges 1:00 -> Next 0:30',
+        rb_7d: 'Additional features beyond Must-Have requirements',
+        btn_copy: 'Copy Code', btn_copied: 'Copied',
+        prev_page: 'Previous: Session 3', next_page: 'Back to Course Hub',
+        footer_text: 'Computer Vision Workshop Series — Session 4: Final Project & Showcase'
+      }
+    };
+
+    const ARCH_NODES = {
+      venv: {
+        title: 'venv/ — Virtual Environment',
+        th: 'โฟลเดอร์เก็บสภาพแวดล้อม Python แยกเฉพาะโปรเจกต์ กติกาสำคัญ: ห้ามบีบอัดโฟลเดอร์ venv/ ส่งงาน ให้ส่งเฉพาะไฟล์ requirements.txt แทน',
+        en: 'Isolated Python virtual environment directory. Strict rule: NEVER include venv/ in your submission ZIP — submit requirements.txt instead.',
+        snippet: '# Create & activate (run line by line)\npython -m venv venv\nsource venv/bin/activate          # Bash / Zsh (macOS/Linux/WSL2)\nsource venv/Scripts/activate      # Git Bash (Windows)\n.\\venv\\Scripts\\Activate.ps1      # PowerShell (Windows)\nvenv\\Scripts\\activate.bat         # CMD (Windows)'
+      },
+      data: {
+        title: 'data/ — Input Test Media',
+        th: 'เก็บภาพนิ่งหรือวิดีโอสำหรับทดสอบ เช่น car.jpg สำหรับ Project C ควรใช้ Relative Path (data/car.jpg) ห้าม Hard-code พาธ C:\\Users\\...',
+        en: 'Stores test images or videos such as data/car.jpg for Project C. Always use relative paths rather than hardcoded C:\\Users\\... paths.',
+        snippet: "img = cv2.imread('data/car.jpg')\nif img is None:\n    raise FileNotFoundError('Place car.jpg inside data/')"
+      },
+      known_faces: {
+        title: 'known_faces/ — Face Database (Project B)',
+        th: 'เก็บรูปใบหน้าต้นแบบ 3–5 คนขึ้นไป (Option A: 1 รูป/คน เช่น somchai.jpg | Option B LBPH: 10–20 รูปในโฟลเดอร์ย่อย known_faces/somchai/)',
+        en: 'Reference face dataset for 3-5+ people (Option A dlib: 1 frontal photo per person; Option B LBPH: 10-20 photos in known_faces/<name>/).',
+        snippet: 'known_faces/\n├── somchai.jpg\n├── malee.jpg\n└── nattapong.jpg'
+      },
+      output: {
+        title: 'output/ — Generated Evidence & CSV Logs',
+        th: 'โฟลเดอร์เก็บผลลัพธ์ที่โปรแกรมสร้างขึ้น เช่น attendance.csv, plates.csv และภาพหลักฐาน ต้องสร้างอัตโนมัติด้วย os.makedirs()',
+        en: 'Stores runtime artifacts such as attendance.csv, plates.csv, and evidence images. Must be auto-created via os.makedirs().',
+        snippet: "import os\nos.makedirs('output', exist_ok=True)"
+      },
+      main: {
+        title: 'main.py — Main Application Entrypoint',
+        th: 'ไฟล์หลักของโปรเจกต์ กติกาบังคับ: ต้องสามารถรันโปรแกรมได้ทันทีด้วยคำสั่งเดียวคือ python main.py และกด q เพื่อปิดหน้าต่างโดยไม่ค้าง',
+        en: 'Primary entrypoint. Submission rule: must run directly with a single command (python main.py) and exit cleanly on pressing q.',
+        snippet: 'python main.py'
+      },
+      utils: {
+        title: 'utils.py — Modular Helper Functions',
+        th: 'แยกฟังก์ชันย่อย เช่น count_fingers(), preprocess(), log_attendance() ออกมาจาก main.py เพื่อให้อ่านง่ายและได้คะแนนคุณภาพโค้ดเต็ม',
+        en: 'Holds reusable helper functions (count_fingers, preprocess, log_attendance) to keep main.py clean and modular.',
+        snippet: 'from utils import count_fingers, draw_fps'
+      },
+      req: {
+        title: 'requirements.txt — Dependency Manifest',
+        th: 'รายชื่อไลบรารีและเวอร์ชันที่ติดตั้งใน venv สร้างได้อัตโนมัติด้วยคำสั่ง pip freeze > requirements.txt',
+        en: 'Exact list of installed libraries and versions generated automatically via pip freeze > requirements.txt.',
+        snippet: 'pip freeze > requirements.txt\n# Reinstall on another machine:\npip install -r requirements.txt'
+      },
+      readme: {
+        title: 'README.md — Project Documentation',
+        th: 'เอกสารสรุปชื่อโปรเจกต์ สิ่งที่ทำได้ วิธีติดตั้ง วิธีรัน และปัญหาที่พบพร้อมวิธีแก้ เพื่อให้ผู้อื่นรันตามได้ทันที (10 คะแนน)',
+        en: 'Documentation covering project overview, features, installation, run instructions, and challenges solved (10 rubric points).',
+        snippet: '# Project Name\n## Features\n## Installation\n## How to Run\n## Challenges & Fixes'
+      }
+    };
+
+    const PROJ_CODES = {
+      projA: {
+        file: 'starter_code/project_a_gesture_control/main.py',
+        th: 'Project A: ตรวจจับมือ 21 จุด นับนิ้ว 0–5 เลื่อนเมาส์ด้วยนิ้วชี้ (Smoothing) คลิกด้วย Pinch (< 40px) และกด Spacebar ด้วยกำมือ (พร้อม Cooldown และ FAILSAFE)',
+        en: 'Project A: Tracks 21 hand landmarks, counts 0-5 fingers, moves cursor smoothly with index finger, clicks on Pinch (< 40px), and presses Spacebar on fist with Cooldown + FAILSAFE.',
+        code: `import cv2, math, time
+import mediapipe as mp
+import pyautogui
+
+mp_hands = mp.solutions.hands
+mp_draw = mp.solutions.drawing_utils
+hands = mp_hands.Hands(
+    max_num_hands=1,
+    min_detection_confidence=0.7,
+    min_tracking_confidence=0.6
+)
+
+TIPS = [4, 8, 12, 16, 20]
+PIPS = [3, 6, 10, 14, 18]
+screen_w, screen_h = pyautogui.size()
+pyautogui.FAILSAFE = True
+
+prev_x, prev_y = 0, 0
+SMOOTH, COOLDOWN = 5, 1.0
+last_action = 0
+
+def count_fingers(lm, handed):
+    f = []
+    if handed == 'Right':
+        f.append(1 if lm[4].x < lm[3].x else 0)
+    else:
+        f.append(1 if lm[4].x > lm[3].x else 0)
+    for t, p in zip(TIPS[1:], PIPS[1:]):
+        f.append(1 if lm[t].y < lm[p].y else 0)
+    return sum(f), f
+
+cap = cv2.VideoCapture(0)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    res = hands.process(rgb)
+
+    if res.multi_hand_landmarks:
+        hand = res.multi_hand_landmarks[0]
+        label = res.multi_handedness[0].classification[0].label
+        mp_draw.draw_landmarks(frame, hand, mp_hands.HAND_CONNECTIONS)
+        lm = hand.landmark
+        total, fingers = count_fingers(lm, label)
+
+        ix, iy = int(lm[8].x * w), int(lm[8].y * h)
+        tx, ty = int(lm[4].x * w), int(lm[4].y * h)
+        dist = math.hypot(ix - tx, iy - ty)
+
+        if total == 1 and fingers[1] == 1:
+            sx, sy = int(lm[8].x * screen_w), int(lm[8].y * screen_h)
+            prev_x += (sx - prev_x) / SMOOTH
+            prev_y += (sy - prev_y) / SMOOTH
+            pyautogui.moveTo(prev_x, prev_y)
+
+        if dist < 40 and time.time() - last_action > COOLDOWN:
+            pyautogui.click()
+            last_action = time.time()
+            cv2.circle(frame, ((ix + tx) // 2, (iy + ty) // 2), 18, (0, 255, 0), -1)
+
+        if total == 0 and time.time() - last_action > COOLDOWN:
+            pyautogui.press('space')
+            last_action = time.time()
+
+        cv2.putText(frame, f'Fingers: {total}', (20, 50),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 2)
+
+    cv2.imshow('Gesture Control', frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      },
+      projB1: {
+        file: 'starter_code/project_b_face_attendance/main_dlib.py',
+        th: 'Project B (ทางเลือก A — face_recognition dlib): แม่นยำสูง ใช้รูปต้นแบบเพียง 1 รูป/คน ย่อภาพ 0.25x และประมวลผลทุก 3 เฟรม พร้อมบันทึก output/attendance.csv (Tolerance 0.45)',
+        en: 'Project B (Option A — face_recognition dlib): High accuracy with 1 photo/person, 0.25x resize every 3 frames, TOLERANCE=0.45, logging to output/attendance.csv.',
+        code: `import cv2, os, csv
+import numpy as np
+import face_recognition
+from datetime import datetime
+
+KNOWN_DIR = 'known_faces'
+TOLERANCE = 0.45
+LOG = 'output/attendance.csv'
+os.makedirs('output', exist_ok=True)
+
+known_enc, known_name = [], []
+for file in os.listdir(KNOWN_DIR):
+    img = face_recognition.load_image_file(os.path.join(KNOWN_DIR, file))
+    enc = face_recognition.face_encodings(img)
+    if enc:
+        known_enc.append(enc[0])
+        known_name.append(os.path.splitext(file)[0])
+
+print('Loaded:', known_name)
+logged = set()
+
+def log_attendance(name):
+    if name == 'Unknown' or name in logged:
+        return
+    logged.add(name)
+    is_new = not os.path.exists(LOG)
+    with open(LOG, 'a', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        if is_new:
+            w.writerow(['name', 'date', 'time'])
+        now = datetime.now()
+        w.writerow([name, now.strftime('%Y-%m-%d'), now.strftime('%H:%M:%S')])
+
+cap = cv2.VideoCapture(0)
+results, frame_id = [], 0
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame_id += 1
+    small = cv2.resize(frame, (0, 0), fx=0.25, fy=0.25)
+    rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+
+    if frame_id % 3 == 0:
+        locs = face_recognition.face_locations(rgb)
+        encs = face_recognition.face_encodings(rgb, locs)
+        results = []
+        for (t, r, b, l), enc in zip(locs, encs):
+            d = face_recognition.face_distance(known_enc, enc)
+            name, score = 'Unknown', 1.0
+            if len(d):
+                i = int(np.argmin(d))
+                score = d[i]
+                if score <= TOLERANCE:
+                    name = known_name[i]
+            results.append((t * 4, r * 4, b * 4, l * 4, name, score))
+            log_attendance(name)
+
+    for (t, r, b, l, name, score) in results:
+        color = (0, 255, 0) if name != 'Unknown' else (0, 0, 255)
+        cv2.rectangle(frame, (l, t), (r, b), color, 2)
+        cv2.rectangle(frame, (l, b - 35), (r, b), color, -1)
+        cv2.putText(frame, f'{name} {score:.2f}', (l + 6, b - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+    cv2.imshow('Face Recognition', frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      },
+      projB2: {
+        file: 'starter_code/project_b_face_attendance/main_lbph.py',
+        th: 'Project B (ทางเลือก B — OpenCV LBPH): ติดตั้งง่ายด้วย pip install opencv-contrib-python ไม่ต้อง compile dlib (THRESH = 70 ยิ่งน้อยยิ่งเหมือน) ได้คะแนนเท่ากัน',
+        en: 'Project B (Option B — OpenCV LBPH): Easy setup via pip install opencv-contrib-python without compiling dlib (THRESH = 70, lower = closer match). Full rubric parity.',
+        code: `import cv2, os, csv
+import numpy as np
+from datetime import datetime
+
+LOG = 'output/attendance.csv'
+os.makedirs('output', exist_ok=True)
+logged = set()
+
+def log_attendance(name):
+    if name == 'Unknown' or name in logged:
+        return
+    logged.add(name)
+    is_new = not os.path.exists(LOG)
+    with open(LOG, 'a', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        if is_new:
+            w.writerow(['name', 'date', 'time'])
+        now = datetime.now()
+        w.writerow([name, now.strftime('%Y-%m-%d'), now.strftime('%H:%M:%S')])
+
+DET = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+SIZE = (200, 200)
+faces, labels, names = [], [], []
+
+for idx, person in enumerate(sorted(os.listdir('known_faces'))):
+    folder = os.path.join('known_faces', person)
+    if not os.path.isdir(folder):
+        continue
+    names.append(person)
+    for file in os.listdir(folder):
+        img = cv2.imread(os.path.join(folder, file))
+        if img is None:
+            continue
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        for (fx, fy, fw, fh) in DET.detectMultiScale(gray, 1.3, 5):
+            faces.append(cv2.resize(gray[fy:fy+fh, fx:fx+fw], SIZE))
+            labels.append(idx)
+
+rec = cv2.face.LBPHFaceRecognizer_create()
+rec.train(faces, np.array(labels))
+rec.write('output/lbph_model.yml')
+
+THRESH = 70
+cap = cv2.VideoCapture(0)
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    for (x, y, w, h) in DET.detectMultiScale(gray, 1.3, 5):
+        roi = cv2.resize(gray[y:y+h, x:x+w], SIZE)
+        label, conf = rec.predict(roi)
+        if conf < THRESH:
+            name, color = names[label], (0, 255, 0)
+        else:
+            name, color = 'Unknown', (0, 0, 255)
+        cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
+        cv2.putText(frame, f'{name} {conf:.0f}', (x, y - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+        log_attendance(name)
+    cv2.imshow('LBPH Face Recognition', frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+      },
+      projC: {
+        file: 'starter_code/project_c_license_plate_ocr/main.py',
+        th: 'Project C (License Plate OCR / ALPR): ค้นหากรอบ 4 มุมด้วย bilateralFilter + Canny + approxPolyDP (ratio 2.0–5.5) ขยาย 2x แบบ INTER_CUBIC ทำ OTSU อ่านด้วย --psm 7 และบันทึก output/plates.csv',
+        en: 'Project C (License Plate OCR / ALPR): Locates 4-corner plates via bilateralFilter + Canny + approxPolyDP (ratio 2.0-5.5), upscales 2x INTER_CUBIC, applies OTSU, runs Tesseract --psm 7, and logs to output/plates.csv.',
+        code: `import cv2, csv, re, os
+import imutils, pytesseract
+from datetime import datetime
+
+# Windows users: uncomment and set your Tesseract path
+# pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'
+
+CFG = ('--psm 7 -c tessedit_char_whitelist='
+       'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+LOG = 'output/plates.csv'
+os.makedirs('output', exist_ok=True)
+
+def find_plate(img):
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    gray = cv2.bilateralFilter(gray, 11, 17, 17)
+    edged = cv2.Canny(gray, 30, 200)
+    cnts = imutils.grab_contours(
+        cv2.findContours(edged.copy(), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    )
+    cnts = sorted(cnts, key=cv2.contourArea, reverse=True)[:10]
+    for c in cnts:
+        peri = cv2.arcLength(c, True)
+        approx = cv2.approxPolyDP(c, 0.018 * peri, True)
+        if len(approx) == 4:
+            x, y, w, h = cv2.boundingRect(approx)
+            if 2.0 < w / float(h) < 5.5 and w > 90:
+                return (x, y, w, h)
+    return None
+
+def read_plate(roi):
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    gray = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    blur = cv2.GaussianBlur(gray, (5, 5), 0)
+    th = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+    text = pytesseract.image_to_string(th, config=CFG)
+    return re.sub(r'[^A-Z0-9]', '', text.upper()), th
+
+def save_plate(plate):
+    is_new = not os.path.exists(LOG)
+    with open(LOG, 'a', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        if is_new:
+            w.writerow(['plate', 'timestamp'])
+        w.writerow([plate, datetime.now().strftime('%Y-%m-%d %H:%M:%S')])
+
+img = cv2.imread('data/car.jpg')
+box = find_plate(img)
+if box:
+    x, y, w, h = box
+    plate, th = read_plate(img[y:y+h, x:x+w])
+    print('PLATE:', plate)
+    if len(plate) >= 4:
+        save_plate(plate)
+        cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 3)
+        cv2.putText(img, plate, (x, y - 12), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 0), 2)
+    cv2.imshow('Plate (OCR input)', th)
+else:
+    print('Plate not found — tune Canny thresholds or aspect ratio')
+
+cv2.imshow('Result', img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()`
+      }
+    };
+
+    const CHECKLISTS = {
+      A: {
+        th: [
+          'วาดโครงกระดูกมือ 21 จุดได้ครบแบบ Real-time',
+          'แสดงจำนวนนิ้วที่ชูขึ้นบนหน้าจอถูกต้องทั้ง 0–5 นิ้ว',
+          'วาดเส้นและคำนวณระยะห่างระหว่างนิ้วโป้ง–นิ้วชี้',
+          'สั่งงานคอมพิวเตอร์ด้วย PyAutoGUI ได้อย่างน้อย 2 คำสั่ง',
+          'มี Cooldown และ Smoothing ไม่สั่งงานรัวหรือเมาส์สั่นเกินไป',
+          'กด q แล้วโปรแกรมปิดกล้องและหน้าต่างเรียบร้อย ไม่ค้าง'
+        ],
+        en: [
+          'Draws all 21 hand landmarks in real time',
+          'Accurately displays raised finger count (0-5) on screen',
+          'Draws connecting line and distance between thumb and index fingertips',
+          'Triggers at least 2 distinct PyAutoGUI OS actions',
+          'Implements Smoothing and Cooldown to prevent jitter and spam clicks',
+          'Pressing q releases the camera and exits cleanly without freezing'
+        ]
+      },
+      B: {
+        th: [
+          'โหลดหรือเทรนใบหน้าที่รู้จักได้อย่างน้อย 3 คน',
+          'วาดกรอบและแสดงชื่อบนใบหน้าแบบ Real-time',
+          'คนที่ไม่รู้จักแสดงข้อความ Unknown พร้อมกรอบสีแดง',
+          'แสดงค่า distance หรือ confidence เพื่อดูความมั่นใจ',
+          'บันทึกลงไฟล์ output/attendance.csv พร้อมวันและเวลา',
+          'ป้องกันการบันทึกชื่อซ้ำคนเดิมในการรันรอบเดียวกัน (logged set)'
+        ],
+        en: [
+          'Loads or trains at least 3 known individuals',
+          'Draws bounding boxes and names in real time',
+          'Labels unrecognized faces as Unknown with a red box',
+          'Displays distance or confidence score on screen',
+          'Logs attendance records with date and time to output/attendance.csv',
+          'Prevents duplicate entries per session using a logged set'
+        ]
+      },
+      C: {
+        th: [
+          'หาตำแหน่งป้ายทะเบียนและวาดกรอบได้ถูกต้อง',
+          'แสดงภาพที่ผ่าน Preprocessing (ขยาย 2x + Blur + OTSU) ให้เห็น',
+          'สกัดข้อความจากป้ายทะเบียนออกมาเป็น string ด้วย Tesseract',
+          'กรองอักขระแปลกปลอมด้วย Regex (เช่น re.sub)',
+          'บันทึกลง output/plates.csv พร้อม timestamp',
+          'ทดสอบกับภาพป้ายทะเบียนอย่างน้อย 3 ภาพที่แตกต่างกัน'
+        ],
+        en: [
+          'Locates the license plate and draws a bounding box accurately',
+          'Displays the preprocessed binary plate image (2x + Blur + OTSU)',
+          'Extracts plate text as a string via Tesseract OCR',
+          'Cleans stray characters using Regex (re.sub)',
+          'Saves plate text and timestamp to output/plates.csv',
+          'Verified on at least 3 distinct test plate images'
+        ]
+      }
+    };
+
+    let currentLang = 'th';
+    let currentNode = 'venv';
+    let currentProj = 'projA';
+    let currentChkProj = 'A';
+    let chkState = { A: {}, B: {}, C: {} };
+
+    try {
+      const savedChk = localStorage.getItem('cv_workshop_chk');
+      if (savedChk) chkState = Object.assign(chkState, JSON.parse(savedChk));
+    } catch (e) {}
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('cv_workshop_lang', lang); } catch (e) {}
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      const d = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n];
+      });
+      renderNode(currentNode);
+      renderProj(currentProj);
+      renderChecklist();
+    }
+
+    function renderNode(key) {
+      currentNode = key;
+      document.querySelectorAll('.tree-item').forEach(b => b.classList.toggle('active', b.dataset.node === key));
+      const n = ARCH_NODES[key];
+      document.getElementById('nodeTitle').textContent = n.title;
+      document.getElementById('nodeDesc').textContent = n[currentLang];
+      document.getElementById('nodeSnippet').textContent = n.snippet;
+    }
+
+    function renderProj(key) {
+      currentProj = key;
+      document.querySelectorAll('[data-proj]').forEach(b => b.classList.toggle('active', b.dataset.proj === key));
+      const p = PROJ_CODES[key];
+      document.getElementById('projNote').textContent = p[currentLang];
+      document.getElementById('projFileLabel').textContent = p.file;
+      document.getElementById('projCodeBox').textContent = p.code;
+    }
+
+    function renderChecklist() {
+      document.querySelectorAll('[data-chk]').forEach(b => b.classList.toggle('active', b.dataset.chk === currentChkProj));
+      const items = CHECKLISTS[currentChkProj][currentLang];
+      const box = document.getElementById('chkContainer');
+      box.innerHTML = '';
+      let doneCount = 0;
+      items.forEach((txt, idx) => {
+        const checked = !!chkState[currentChkProj][idx];
+        if (checked) doneCount++;
+        const lbl = document.createElement('label');
+        lbl.className = 'check-item' + (checked ? ' done' : '');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = checked;
+        cb.addEventListener('change', () => {
+          chkState[currentChkProj][idx] = cb.checked;
+          try { localStorage.setItem('cv_workshop_chk', JSON.stringify(chkState)); } catch (e) {}
+          renderChecklist();
+        });
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        lbl.appendChild(cb); lbl.appendChild(sp);
+        box.appendChild(lbl);
+      });
+      const pct = Math.round((doneCount / items.length) * 100);
+      document.getElementById('chkProgressFill').style.width = pct + '%';
+      document.getElementById('chkProgressLabel').textContent = currentLang === 'th'
+        ? `ความคืบหน้า Project ${currentChkProj}: ${doneCount} / ${items.length} ข้อ (${pct}%)`
+        : `Project ${currentChkProj} Progress: ${doneCount} / ${items.length} items (${pct}%)`;
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        btn.textContent = I18N[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].btn_copy; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); cb();
+    }
+
+    // === SMOOTH & COOLDOWN SIMULATOR ===
+    const sCanvas = document.getElementById('smoothCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    let targetX = 220, targetY = 130;
+    let curX = 220, curY = 130;
+    const trail = [];
+    let lastTrigger = 0, clickCount = 0, blockedCount = 0;
+
+    sCanvas.addEventListener('mousemove', (e) => {
+      const rect = sCanvas.getBoundingClientRect();
+      targetX = (e.clientX - rect.left) * (sCanvas.width / rect.width);
+      targetY = (e.clientY - rect.top) * (sCanvas.height / rect.height);
+    });
+
+    function animateSmooth() {
+      const smooth = parseInt(document.getElementById('slSmooth').value, 10);
+      const jitterX = (Math.random() - 0.5) * 16;
+      const jitterY = (Math.random() - 0.5) * 16;
+      const rawX = Math.max(10, Math.min(sCanvas.width - 10, targetX + jitterX));
+      const rawY = Math.max(10, Math.min(sCanvas.height - 10, targetY + jitterY));
+
+      curX = curX + (rawX - curX) / smooth;
+      curY = curY + (rawY - curY) / smooth;
+      trail.push([curX, curY]);
+      if (trail.length > 28) trail.shift();
+
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      // Grid
+      sCtx.strokeStyle = '#F1F5F9';
+      sCtx.lineWidth = 1;
+      for (let x = 40; x < sCanvas.width; x += 40) { sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, sCanvas.height); sCtx.stroke(); }
+      for (let y = 40; y < sCanvas.height; y += 40) { sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(sCanvas.width, y); sCtx.stroke(); }
+
+      // Trail
+      if (trail.length > 1) {
+        sCtx.strokeStyle = '#0EA5E9';
+        sCtx.lineWidth = 2.5;
+        sCtx.beginPath();
+        sCtx.moveTo(trail[0][0], trail[0][1]);
+        for (let i = 1; i < trail.length; i++) sCtx.lineTo(trail[i][0], trail[i][1]);
+        sCtx.stroke();
+      }
+      // Raw noisy point
+      sCtx.fillStyle = '#EF4444';
+      sCtx.beginPath(); sCtx.arc(rawX, rawY, 5, 0, Math.PI * 2); sCtx.fill();
+      // Smoothed cursor
+      sCtx.fillStyle = '#0284C7';
+      sCtx.beginPath(); sCtx.arc(curX, curY, 8, 0, Math.PI * 2); sCtx.fill();
+      sCtx.strokeStyle = '#FFFFFF'; sCtx.lineWidth = 2; sCtx.stroke();
+
+      requestAnimationFrame(animateSmooth);
+    }
+
+    document.getElementById('slSmooth').addEventListener('input', (e) => {
+      document.getElementById('smoothVal').textContent = e.target.value;
+    });
+    document.getElementById('slCooldown').addEventListener('input', (e) => {
+      document.getElementById('cooldownVal').textContent = parseFloat(e.target.value).toFixed(1) + ' s';
+    });
+    document.getElementById('btnPinchTrigger').addEventListener('click', () => {
+      const cd = parseFloat(document.getElementById('slCooldown').value) * 1000;
+      const now = Date.now();
+      const statusEl = document.getElementById('cooldownStatus');
+      if (now - lastTrigger >= cd) {
+        lastTrigger = now;
+        clickCount++;
+        statusEl.style.color = '#059669';
+        statusEl.textContent = `CLICK EXECUTED! | Clicks: ${clickCount} (Blocked: ${blockedCount})`;
+      } else {
+        blockedCount++;
+        const rem = ((cd - (now - lastTrigger)) / 1000).toFixed(2);
+        statusEl.style.color = '#DC2626';
+        statusEl.textContent = `BLOCKED (${rem}s left) | Clicks: ${clickCount} (Blocked: ${blockedCount})`;
+      }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+    document.querySelectorAll('.tree-item').forEach(b => b.addEventListener('click', () => renderNode(b.dataset.node)));
+    document.querySelectorAll('[data-proj]').forEach(b => b.addEventListener('click', () => renderProj(b.dataset.proj)));
+    document.querySelectorAll('[data-chk]').forEach(b => b.addEventListener('click', () => { currentChkProj = b.dataset.chk; renderChecklist(); }));
+    document.getElementById('resetChkBtn').addEventListener('click', () => {
+      chkState[currentChkProj] = {};
+      try { localStorage.setItem('cv_workshop_chk', JSON.stringify(chkState)); } catch (e) {}
+      renderChecklist();
+    });
+    document.getElementById('copy-proj-btn').addEventListener('click', e => copyText(PROJ_CODES[currentProj].code, e.currentTarget));
+
+    try {
+      const saved = localStorage.getItem('cv_workshop_lang');
+      if (saved === 'th' || saved === 'en') currentLang = saved;
+    } catch (e) {}
+    setLanguage(currentLang);
+    animateSmooth();
+  </script>
+</body>
+</html>

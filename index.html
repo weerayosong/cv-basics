@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Vision Workshop Series — Interactive Course Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans Thai', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header & Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover {
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #BAE6FD;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 3.2vw, 36px);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      margin-bottom: 22px;
+      max-width: 620px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: #0369A1; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      background: var(--bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 34px 0 16px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .section-sub {
+      font-size: 14px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    /* Session Cards Grid */
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+    .session-card:hover {
+      border-color: var(--primary-light);
+    }
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #BAE6FD;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .session-sim-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .session-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .session-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .topic-list {
+      list-style: none;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 6px;
+    }
+    .topic-list li {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .topic-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    .card-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-meta {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Projects Strip */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .project-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .project-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .project-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tech-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Resources & Quick Start */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 18px;
+    }
+    .resources-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+    }
+    .file-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .file-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .file-desc {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Terminal Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      border: 1px solid #1E293B;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1E293B;
+      border-bottom: 1px solid #334155;
+      font-size: 12px;
+      color: #94A3B8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .copy-btn {
+      background: #334155;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    pre.code-body {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 12.8px;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 22px; }
+      .sessions-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .resources-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+    }
+    .setup-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .setup-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .info-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px 18px; }
+    .info-box h4 { font-size: 14.5px; color: #0F172A; margin-bottom: 6px; }
+    .info-box p, .info-box li { font-size: 13.5px; color: #475569; line-height: 1.65; }
+    .info-box ul { padding-left: 18px; margin-top: 6px; }
+    .tbl-wrap { overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 10px; margin-top: 14px; background: #FFFFFF; }
+    .tbl-wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+    .tbl-wrap th { background: #F8FAFC; text-align: left; padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #0F172A; font-weight: 600; }
+    .tbl-wrap td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #334155; vertical-align: top; line-height: 1.55; }
+    .tbl-wrap tr:last-child td { border-bottom: none; }
+    .tbl-wrap a { color: #0284C7; font-weight: 500; text-decoration: none; }
+    .tbl-wrap a:hover { text-decoration: underline; }
+    .ext-cat-title { font-size: 13px; font-weight: 700; color: #0284C7; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+    .ext-item { margin-bottom: 8px; font-size: 13px; color: #334155; line-height: 1.55; }
+    .ext-item strong { color: #0F172A; }
+    @media (max-width: 860px) { .setup-grid-2, .setup-grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        <span>CV Workshop Series</span>
+      </a>
+      <nav class="nav-links" aria-label="Course Navigation">
+        <a href="index.html" class="nav-link active" data-i18n="nav_home">หน้าหลัก</a>
+        <a href="session1.html" class="nav-link" data-i18n="nav_s1">Session 1</a>
+        <a href="session2.html" class="nav-link" data-i18n="nav_s2">Session 2</a>
+        <a href="session3.html" class="nav-link" data-i18n="nav_s3">Session 3</a>
+        <a href="session4.html" class="nav-link" data-i18n="nav_s4">Session 4</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow" data-i18n="hero_eyebrow">PYTHON + OPENCV WORKSHOP TRACK</div>
+        <h1 data-i18n="hero_title">หลักสูตรเชิงปฏิบัติการ Computer Vision Workshop Series</h1>
+        <p class="hero-desc" data-i18n="hero_desc">
+          ชุดสื่อการเรียนการสอนเชิงโต้ตอบครบทั้ง 4 เซสชัน ตั้งแต่การตั้งค่าสภาพแวดล้อม พื้นฐาน NumPy และ OpenCV การประมวลผลภาพและตรวจจับวัตถุ เทคนิค OCR และ MediaPipe ไปจนถึงการพัฒนาโปรเจกต์จริงแบบครบวงจร
+        </p>
+        <div class="hero-actions">
+          <a href="session1.html" class="btn btn-primary">
+            <span data-i18n="btn_start">เริ่มเรียน Session 1</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#resources" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btn_resources">ไฟล์โค้ดและคู่มือปฏิบัติการ</span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label" data-i18n="stat_sessions">เซสชันการเรียนรู้แบบต่อเนื่อง</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">6+</div>
+          <div class="stat-label" data-i18n="stat_sims">เครื่องมือจำลองเชิงโต้ตอบในเว็บ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label" data-i18n="stat_projects">โปรเจกต์ปลายทางพร้อมโค้ดเต็ม</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">TH / EN</div>
+          <div class="stat-label" data-i18n="stat_bilingual">รองรับสองภาษาและใช้งาน Offline</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curriculum Overview -->
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" data-i18n="sec_curriculum">ภาพรวมหลักสูตรทั้ง 4 เซสชัน</h2>
+        <p class="section-sub" data-i18n="sec_curriculum_sub">คลิกเลือกบทเรียนแต่ละเซสชันเพื่อศึกษาเนื้อหา โค้ดตัวอย่าง และทดลองปรับค่าบนตัวจำลอง</p>
+      </div>
+    </div>
+
+    <section class="sessions-grid">
+      <!-- Session 1 -->
+      <article class="session-card">
+        <div>
+          <div class="session-top">
+            <span class="session-badge">SESSION 01</span>
+            <span class="session-sim-tag" data-i18n="s1_sim_tag">Simulator: Pixel Matrix + ROI</span>
+          </div>
+          <h3 data-i18n="s1_title">Setup &amp; Computer Vision Basics</h3>
+          <p data-i18n="s1_desc">ปูพื้นฐาน Computer Vision การติดตั้งเครื่องมือ Virtual Environment พื้นฐาน Python โครงสร้างภาพแบบ NumPy Array และคำสั่งหลักของ OpenCV</p>
+          <ul class="topic-list">
+            <li><span class="topic-bullet"></span><span data-i18n="s1_t1">VSCode, Python Extensions, Integrated Terminal และ Virtual Environment (venv)</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s1_t2">โครงสร้างภาพแบบ NumPy ndarray (H, W, C) และระบบสี BGR, RGB, HSV, Grayscale</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s1_t3">Array Slicing / Region of Interest (ROI) และการเปิดกล้องด้วย VideoCapture(0)</span></li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="card-meta">session1.html</span>
+          <a href="session1.html" class="btn btn-primary" data-i18n="open_session">เข้าสู่บทเรียน</a>
+        </div>
+      </article>
+
+      <!-- Session 2 -->
+      <article class="session-card">
+        <div>
+          <div class="session-top">
+            <span class="session-badge">SESSION 02</span>
+            <span class="session-sim-tag" data-i18n="s2_sim_tag">Simulator: Image Pipeline</span>
+          </div>
+          <h3 data-i18n="s2_title">Image Processing &amp; Object Detection</h3>
+          <p data-i18n="s2_desc">เรียนรู้การวาดกราฟิกบนภาพ การลดสัญญาณรบกวน การแยกขอบและรูปทรง ระบบตรวจจับการเคลื่อนไหว และการตรวจจับใบหน้าด้วย Haar Cascade</p>
+          <ul class="topic-list">
+            <li><span class="topic-bullet"></span><span data-i18n="s2_t1">ระบบพิกัด OpenCV และการวาดกราฟิก (line, rectangle, circle, putText)</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s2_t2">GaussianBlur, Thresholding + THRESH_OTSU, Canny Edge และ findContours</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s2_t3">Motion Detection (absdiff + dilate + contourArea) และ Haar Cascade Face Detection</span></li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="card-meta">session2.html</span>
+          <a href="session2.html" class="btn btn-primary" data-i18n="open_session">เข้าสู่บทเรียน</a>
+        </div>
+      </article>
+
+      <!-- Session 3 -->
+      <article class="session-card">
+        <div>
+          <div class="session-top">
+            <span class="session-badge">SESSION 03</span>
+            <span class="session-sim-tag" data-i18n="s3_sim_tag">Simulator: 21 Landmarks + OCR</span>
+          </div>
+          <h3 data-i18n="s3_title">Advanced Vision &amp; Automation</h3>
+          <p data-i18n="s3_desc">ยกระดับสู่การสกัดข้อความจากภาพด้วย Tesseract OCR การตรวจจับโครงสร้างมือ 21 จุดด้วย MediaPipe และเชื่อมต่อไปยังระบบอัตโนมัติ</p>
+          <ul class="topic-list">
+            <li><span class="topic-bullet"></span><span data-i18n="s3_t1">Tesseract OCR (pytesseract), Preprocessing, lang และ --psm modes (6, 7, 8, 13)</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s3_t2">MediaPipe Hands 21 Landmarks, กฎ BGR เป็น RGB และการแปลง Normalized เป็น Pixel</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s3_t3">Euclidean Distance (Pinch &lt; 40px), PyAutoGUI และบันทึกหลักฐานด้วย datetime + imwrite</span></li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="card-meta">session3.html</span>
+          <a href="session3.html" class="btn btn-primary" data-i18n="open_session">เข้าสู่บทเรียน</a>
+        </div>
+      </article>
+
+      <!-- Session 4 -->
+      <article class="session-card">
+        <div>
+          <div class="session-top">
+            <span class="session-badge">SESSION 04</span>
+            <span class="session-sim-tag" data-i18n="s4_sim_tag">Simulator: Decision + Smoothing</span>
+          </div>
+          <h3 data-i18n="s4_title">Final Project &amp; Showcase</h3>
+          <p data-i18n="s4_desc">ประกอบความรู้ทั้งหมดเป็นผลงาน 1 ชิ้นตามโครงสร้างมาตรฐาน ปรับจูนประสิทธิภาพ FPS แก้ไขปัญหาที่พบบ่อย และเตรียมนำเสนอ Demo 5 นาที</p>
+          <ul class="topic-list">
+            <li><span class="topic-bullet"></span><span data-i18n="s4_t1">โครงสร้างโฟลเดอร์มาตรฐาน (venv, requirements.txt, main.py, utils.py) และการวัด FPS</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s4_t2">โค้ดฉบับเต็มทั้ง 3 โปรเจกต์: Hand Skeleton, Face Recognition (dlib / LBPH), License Plate OCR</span></li>
+            <li><span class="topic-bullet"></span><span data-i18n="s4_t3">รายการตรวจสอบ Must-Have, เกณฑ์คะแนน 100 คะแนน (+10 Bonus) และโครงสร้าง Demo 5 นาที</span></li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="card-meta">session4.html</span>
+          <a href="session4.html" class="btn btn-primary" data-i18n="open_session">เข้าสู่บทเรียน</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Final Projects Overview -->
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" data-i18n="sec_projects">3 โปรเจกต์ทางเลือกใน Session 4</h2>
+        <p class="section-sub" data-i18n="sec_projects_sub">ผู้เรียนเลือกพัฒนา 1 โปรเจกต์ที่ตรงกับความสนใจและอุปกรณ์ที่มี โดยใช้โค้ดตั้งต้นในโฟลเดอร์ starter_code/</p>
+      </div>
+    </div>
+
+    <section class="projects-grid">
+      <div class="project-card">
+        <div class="project-label">PROJECT A</div>
+        <h4 data-i18n="pa_title">Hand Skeleton &amp; Gesture Control</h4>
+        <p data-i18n="pa_desc">ตรวจจับมือ 21 จุดแบบ Real-time นับจำนวนนิ้ว 0–5 และควบคุมเมาส์ คลิกซ้าย หรือกด Spacebar ด้วยท่าทางมือ</p>
+        <div class="tag-row">
+          <span class="tech-tag">mediapipe</span>
+          <span class="tech-tag">pyautogui</span>
+          <span class="tech-tag">Webcam</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-label">PROJECT B</div>
+        <h4 data-i18n="pb_title">Face Recognition &amp; Attendance</h4>
+        <p data-i18n="pb_desc">แยกแยะบุคคลหน้ากล้องด้วย face_recognition (128-d Encoding) หรือ OpenCV LBPH พร้อมบันทึกเวลาลง attendance.csv</p>
+        <div class="tag-row">
+          <span class="tech-tag">face_recognition</span>
+          <span class="tech-tag">OpenCV LBPH</span>
+          <span class="tech-tag">attendance.csv</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-label">PROJECT C</div>
+        <h4 data-i18n="pc_title">License Plate OCR (ALPR)</h4>
+        <p data-i18n="pc_desc">หาตำแหน่งป้ายทะเบียนด้วย Canny + Contour + Aspect Ratio ทำ Preprocessing ขยาย 2x และอ่านข้อความด้วย Tesseract</p>
+        <div class="tag-row">
+          <span class="tech-tag">pytesseract</span>
+          <span class="tech-tag">imutils</span>
+          <span class="tech-tag">plates.csv</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-Course Environment, Downloads, PATH, Global vs Local, and VSCode Extensions -->
+    <div class="section-head" id="setup-guide">
+      <div>
+        <h2 class="section-title" data-i18n="setup_title">เตรียมเครื่องมือ ดาวน์โหลด ตั้งค่า PATH และสภาพแวดล้อมก่อนเริ่มเรียน</h2>
+        <p class="section-sub" data-i18n="setup_sub">คู่มือการเลือกดาวน์โหลดซอฟต์แวร์เวอร์ชันเสถียร (LTS) การเข้าใจ Environment PATH การแยก Global/Local Environment ข้ามระบบปฏิบัติการ และส่วนเสริม VSCode ที่จำเป็นสำหรับโปรเจกต์นี้</p>
+      </div>
+    </div>
+
+    <section class="panel" style="margin-bottom: 32px;">
+      <h3 style="font-size:16px;margin-bottom:4px;" data-i18n="dl_h3">1. ซอฟต์แวร์ที่ต้องดาวน์โหลดเพิ่มเติม (ไปที่ไหน และเลือกตัวไหน)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="dl_th1">ซอฟต์แวร์</th>
+              <th data-i18n="dl_th2">แหล่งดาวน์โหลดทางการ</th>
+              <th data-i18n="dl_th3">เวอร์ชัน / ตัวติดตั้งที่ควรเลือก</th>
+              <th data-i18n="dl_th4">การใช้งานในคอร์สนี้</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Python</strong></td>
+              <td><a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a></td>
+              <td data-i18n="dl_py_ver">Python 3.11 หรือ 3.12 (Stable) — Windows ให้ติ๊ก Add python.exe to PATH</td>
+              <td data-i18n="dl_py_use">ภาษาหลักสำหรับ OpenCV, MediaPipe, NumPy และสคริปต์ทุกเซสชัน</td>
+            </tr>
+            <tr>
+              <td><strong>VSCode</strong></td>
+              <td><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a></td>
+              <td data-i18n="dl_vs_ver">User Installer (x64 Windows) / Universal (macOS) / .deb (Linux) — ติ๊ก Add to PATH</td>
+              <td data-i18n="dl_vs_use">Editor หลักสำหรับเขียน Python, HTML/CSS/JS และใช้งาน Integrated Terminal</td>
+            </tr>
+            <tr>
+              <td><strong>Git / Git Bash</strong></td>
+              <td><a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com/downloads</a></td>
+              <td data-i18n="dl_git_ver">Standalone Installer (64-bit) — บน Windows จะติดตั้ง Git Bash มาให้ด้วย</td>
+              <td data-i18n="dl_git_use">จัดการเวอร์ชันโค้ด (commit/push ขึ้น GitHub) และใช้ Git Bash บน Windows</td>
+            </tr>
+            <tr>
+              <td><strong>Tesseract-OCR</strong></td>
+              <td><a href="https://github.com/UB-Mannheim/tesseract/wiki" target="_blank" rel="noopener">UB-Mannheim / Homebrew</a></td>
+              <td data-i18n="dl_tes_ver">Windows: ตัวติดตั้ง 64-bit (ติ๊กภาษา Thai เพิ่ม) / macOS: brew install tesseract tesseract-lang</td>
+              <td data-i18n="dl_tes_use">จำเป็นสำหรับ Session 3 (OCR) และ Project C (License Plate ALPR)</td>
+            </tr>
+            <tr>
+              <td><strong>Node.js (แนะนำเสริม)</strong></td>
+              <td><a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a></td>
+              <td data-i18n="dl_node_ver">เลือกเวอร์ชัน LTS (Long-Term Support) เสมอ แทนเวอร์ชัน Current</td>
+              <td data-i18n="dl_node_use">ช่วยตรวจสอบไวยากรณ์ JS และต่อยอดสร้าง Web App / เครื่องมือ Dev</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="setup-grid-2">
+        <div class="info-box">
+          <h4 data-i18n="lts_h4">ทำไมต้องเลือก LTS หรือเวอร์ชันเสถียร (Stable)?</h4>
+          <p data-i18n="lts_p">LTS (Long-Term Support) คือรุ่นที่ผู้พัฒนาดูแลแก้บั๊กและช่องโหว่ความปลอดภัยระยะยาว ไม่เปลี่ยนโครงสร้างคำสั่งกะทันหัน สำหรับงาน Python Computer Vision ควรใช้รุ่นเสถียร (เช่น Python 3.11–3.12) แทนรุ่นใหม่ล่าสุดที่เพิ่งออก เพราะไลบรารีอย่าง OpenCV, MediaPipe และ dlib มักออกตัวติดตั้งสำเร็จรูป (Pre-built Wheel) รองรับรุ่นเสถียรก่อน ช่วยลดปัญหาติดตั้งไม่ผ่านหรือต้องคอมไพล์ C++ เอง</p>
+        </div>
+        <div class="info-box">
+          <h4 data-i18n="path_h4">ต้องตั้งค่า Environment PATH ไหม และทำเพื่ออะไร?</h4>
+          <p data-i18n="path_p">ต้องตั้งค่าครับ (เช่น ติ๊ก Add to PATH ตอนติดตั้ง Python, VSCode และเพิ่มโฟลเดอร์ Tesseract-OCR ลง System PATH) เพราะ PATH คือรายการโฟลเดอร์ที่ระบบปฏิบัติการจะไปค้นหาเมื่อเราพิมพ์คำสั่งสั้นๆ เช่น python, pip, git หรือ tesseract ใน Terminal หากไม่เพิ่มลง PATH ระบบจะฟ้อง "command not found" หรือ "is not recognized" และไม่สามารถเรียกใช้เครื่องมือจากโฟลเดอร์โปรเจกต์ได้โดยตรง</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px;margin:24px 0 6px;" data-i18n="env_h3">2. Global Environment vs Local Environment (venv) และการจัดการข้าม OS / เครื่องมือ AI</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="env_th1">หัวข้อเปรียบเทียบ</th>
+              <th data-i18n="env_th2">Global Environment (สภาพแวดล้อมหลักของเครื่อง)</th>
+              <th data-i18n="env_th3">Local Environment / venv (สภาพแวดล้อมเฉพาะโปรเจกต์)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong data-i18n="env_r1_k">ตำแหน่งที่ติดตั้งไลบรารี</strong></td>
+              <td data-i18n="env_r1_g">ติดตั้งรวมที่โฟลเดอร์ Python กลางของทั้งเครื่อง ทุกโปรเจกต์ใช้ร่วมกัน</td>
+              <td data-i18n="env_r1_l">แยกอยู่ในโฟลเดอร์ venv/ ภายในโปรเจกต์นั้นๆ เท่านั้น</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="env_r2_k">ความเสี่ยงเวอร์ชันชนกัน</strong></td>
+              <td data-i18n="env_r2_g">สูงมาก — โปรเจกต์ A ที่ต้องการ NumPy 1.x อาจพังเมื่อโปรเจกต์ B อัปเกรดเป็น NumPy 2.x</td>
+              <td data-i18n="env_r2_l">ไม่มี — แต่ละโปรเจกต์มีเวอร์ชันไลบรารีอิสระ ลบทิ้งได้โดยไม่กระทบเครื่องหลัก</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="env_r3_k">การส่งต่อข้าม OS และ Git</strong></td>
+              <td data-i18n="env_r3_g">ติดตามได้ยากว่าโปรเจกต์นี้ใช้ไลบรารีตัวไหนบ้าง</td>
+              <td data-i18n="env_r3_l">ใส่ venv/ ใน .gitignore (ห้าม push ขึ้น Git เพราะไฟล์ binary ผูกกับ OS) แล้วแชร์ไฟล์ requirements.txt แทน</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box" style="margin-top:14px;border-left:3px solid #0284C7;">
+        <h4 data-i18n="ai_env_h4">แนวทางจัดการเมื่อนักเรียนใช้ OS ต่างกัน และใช้ AI ช่วยเขียนโค้ดต่างกัน</h4>
+        <ul>
+          <li data-i18n="ai_env_1">สร้าง venv ใหม่ทุกโปรเจกต์ และตรวจสอบให้เห็น (venv) นำหน้าบรรทัด Terminal ทุกครั้งก่อนรัน pip install (โดยเฉพาะเมื่อคัดลอกคำสั่งมาจาก ChatGPT, Gemini, Claude หรือ Copilot)</li>
+          <li data-i18n="ai_env_2">เลือกคำสั่งเปิดใช้งานให้ตรงกับ Shell ของเครื่องตัวเอง (อย่าคัดลอกคำสั่ง macOS/Linux ที่ AI แนะนำไปวางใน Windows CMD หรือ PowerShell โดยไม่ปรับ Path)</li>
+          <li data-i18n="ai_env_3">เมื่อติดตั้งไลบรารีใหม่ตามคำแนะนำของ AI ให้บันทึกอัปเดตลง requirements.txt เสมอ เพื่อให้เพื่อนร่วมทีมที่ใช้คนละ OS รันตามได้ตรงกัน</li>
+        </ul>
+      </div>
+
+      <h3 style="font-size:16px;margin:24px 0 6px;" data-i18n="ext_h3">3. VSCode Extensions แนะนำสำหรับโปรเจกต์นี้ (Python, Web/HTML และ Git)</h3>
+      <div class="setup-grid-3">
+        <div class="info-box">
+          <div class="ext-cat-title" data-i18n="ext_cat1">Python &amp; Computer Vision</div>
+          <div class="ext-item"><strong>Python (Microsoft)</strong> — <span data-i18n="ext_p1">รัน ดีบัก และเลือก Interpreter จาก venv อัตโนมัติ</span></div>
+          <div class="ext-item"><strong>Pylance</strong> — <span data-i18n="ext_p2">เติมโค้ดอัตโนมัติ (IntelliSense) และตรวจชนิดข้อมูลสำหรับ OpenCV/NumPy</span></div>
+          <div class="ext-item"><strong>Ruff</strong> — <span data-i18n="ext_p3">Python Linter &amp; Formatter ความเร็วสูง จับ Error และจัดฟอร์แมต PEP 8</span></div>
+          <div class="ext-item"><strong>Python Indent</strong> — <span data-i18n="ext_p4">จัดเยื้องย่อหน้าอัตโนมัติ ลดปัญหา IndentationError</span></div>
+        </div>
+        <div class="info-box">
+          <div class="ext-cat-title" data-i18n="ext_cat2">HTML / CSS / JS (เว็บประกอบการเรียน)</div>
+          <div class="ext-item"><strong>Live Server</strong> — <span data-i18n="ext_w1">รันไฟล์ HTML บน Localhost พร้อมรีเฟรชหน้าเว็บอัตโนมัติเมื่อบันทึกโค้ด</span></div>
+          <div class="ext-item"><strong>Auto Rename Tag</strong> — <span data-i18n="ext_w2">แก้ชื่อ HTML tag เปิดแล้ว tag ปิดเปลี่ยนตามทันที</span></div>
+          <div class="ext-item"><strong>Path Intellisense</strong> — <span data-i18n="ext_w3">เติมชื่อไฟล์และ Path อัตโนมัติเมื่ออ้างอิงไฟล์ภาพหรือลิงก์</span></div>
+          <div class="ext-item"><strong>HTMLHint &amp; Prettier</strong> — <span data-i18n="ext_w4">ตรวจ Linter โครงสร้าง HTML และจัดฟอร์แมตโค้ดเว็บให้สะอาดตา</span></div>
+        </div>
+        <div class="info-box">
+          <div class="ext-cat-title" data-i18n="ext_cat3">Productivity, Git &amp; Docs</div>
+          <div class="ext-item"><strong>Error Lens</strong> — <span data-i18n="ext_g1">แสดงข้อความ Error และ Warning ตรงท้ายบรรทัดโค้ดทันที</span></div>
+          <div class="ext-item"><strong>GitLens</strong> — <span data-i18n="ext_g2">ดูประวัติการแก้โค้ด เปรียบเทียบ Diff และจัดการ Git ใน VSCode</span></div>
+          <div class="ext-item"><strong>Markdown Preview Enhanced</strong> — <span data-i18n="ext_g3">พรีวิวคู่มือ README.md พร้อมตารางและบล็อกโค้ดแบบเรียลไทม์</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources & Quick Start -->
+    <div class="section-head" id="resources">
+      <div>
+        <h2 class="section-title" data-i18n="sec_resources">ไฟล์โค้ดตัวอย่างและคู่มือปฏิบัติการ</h2>
+        <p class="section-sub" data-i18n="sec_resources_sub">ไฟล์ทั้งหมดอยู่ในชุดแพ็กเกจ ZIP เดียวกัน สามารถเปิดดูหรือคัดลอกคำสั่งไปรันในเครื่องได้ทันที</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="resources-grid">
+        <div>
+          <h3 style="font-size:16px;margin-bottom:12px;" data-i18n="res_files_title">รายการไฟล์พร้อมใช้งานในแพ็กเกจ</h3>
+          <ul class="file-list">
+            <li class="file-item">
+              <div class="file-info">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <div>
+                  <div class="file-name">README.md</div>
+                  <div class="file-desc" data-i18n="res_readme">คู่มือติดตั้งและทำปฏิบัติการ 2 ภาษา (Bash/Zsh, Git Bash, PowerShell, CMD, WSL2)</div>
+                </div>
+              </div>
+              <a href="README.md" download class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;" data-i18n="btn_download">เปิด / ดาวน์โหลด</a>
+            </li>
+            <li class="file-item">
+              <div class="file-info">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <div>
+                  <div class="file-name">starter_code/boilerplate.py</div>
+                  <div class="file-desc" data-i18n="res_boiler">โครงโค้ดกลางสำหรับเปิดกล้อง 640x480 และวัดค่า FPS</div>
+                </div>
+              </div>
+              <a href="starter_code/boilerplate.py" download class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;" data-i18n="btn_download">เปิด / ดาวน์โหลด</a>
+            </li>
+            <li class="file-item">
+              <div class="file-info">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <div>
+                  <div class="file-name">starter_code/requirements.txt</div>
+                  <div class="file-desc" data-i18n="res_req">รายการไลบรารีพื้นฐานสำหรับติดตั้งด้วย pip install -r</div>
+                </div>
+              </div>
+              <a href="starter_code/requirements.txt" download class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;" data-i18n="btn_download">เปิด / ดาวน์โหลด</a>
+            </li>
+            <li class="file-item">
+              <div class="file-info">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <div>
+                  <div class="file-name">starter_code/project_a, b, c/</div>
+                  <div class="file-desc" data-i18n="res_projects">โค้ดตั้งต้นครบทุก Lab (Session 1–3) และโปรเจกต์ปลายทางทั้ง 3 แบบ</div>
+                </div>
+              </div>
+              <a href="session4.html" class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;" data-i18n="btn_view_s4">ดูใน Session 4</a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="font-size:16px;margin-bottom:12px;" data-i18n="res_quick_title">คำสั่งเริ่มต้นสภาพแวดล้อม (Quick Start)</h3>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-shell="bash">Bash / Zsh (macOS / Linux)</button>
+            <button type="button" class="tab-btn" data-shell="gitbash">Git Bash (Windows)</button>
+            <button type="button" class="tab-btn" data-shell="powershell">PowerShell (Windows)</button>
+            <button type="button" class="tab-btn" data-shell="cmd">CMD (Windows)</button>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span id="shell-label">bash / zsh</span>
+              <button type="button" class="copy-btn" id="copy-quick" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="quick-code"></pre>
+          </div>
+          <div style="margin-top:12px;padding:12px 14px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #0284C7;border-radius:8px;font-size:13px;line-height:1.65;color:#334155;" data-i18n="quick_run_note">
+            คำแนะนำการรันคำสั่ง: ควรคัดลอกและรันทีละคำสั่ง (Line-by-Line) ไม่ควรวางทั้งบล็อกพร้อมกัน เพื่อให้ตรวจสอบได้ว่ามี (venv) ขึ้นหน้าบรรทัดก่อนเริ่ม pip install และป้องกันคำสั่งถัดไปรันข้าม Error ลง Global Python (สำหรับผู้ใช้ WSL2 บน Windows แม้จะใช้คำสั่งแบบ Bash / Zsh แต่ WSL2 เข้าถึง Webcam และหน้าต่าง OpenCV โดยตรงได้ยาก แนะนำให้รันผ่าน Git Bash หรือ PowerShell บน Windows โดยตรง)
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footer_text">Computer Vision Workshop Series — สื่อการสอนเชิงโต้ตอบแบบ Offline (HTML5 / CSS3 / Vanilla JavaScript)</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      th: {
+        nav_home: 'หน้าหลัก',
+        nav_s1: 'Session 1',
+        nav_s2: 'Session 2',
+        nav_s3: 'Session 3',
+        nav_s4: 'Session 4',
+        hero_eyebrow: 'PYTHON + OPENCV WORKSHOP TRACK',
+        hero_title: 'หลักสูตรเชิงปฏิบัติการ Computer Vision Workshop Series',
+        hero_desc: 'ชุดสื่อการเรียนการสอนเชิงโต้ตอบครบทั้ง 4 เซสชัน ตั้งแต่การตั้งค่าสภาพแวดล้อม พื้นฐาน NumPy และ OpenCV การประมวลผลภาพและตรวจจับวัตถุ เทคนิค OCR และ MediaPipe ไปจนถึงการพัฒนาโปรเจกต์จริงแบบครบวงจร',
+        btn_start: 'เริ่มเรียน Session 1',
+        btn_resources: 'ไฟล์โค้ดและคู่มือปฏิบัติการ',
+        stat_sessions: 'เซสชันการเรียนรู้แบบต่อเนื่อง',
+        stat_sims: 'เครื่องมือจำลองเชิงโต้ตอบในเว็บ',
+        stat_projects: 'โปรเจกต์ปลายทางพร้อมโค้ดเต็ม',
+        stat_bilingual: 'รองรับสองภาษาและใช้งาน Offline',
+        sec_curriculum: 'ภาพรวมหลักสูตรทั้ง 4 เซสชัน',
+        sec_curriculum_sub: 'คลิกเลือกบทเรียนแต่ละเซสชันเพื่อศึกษาเนื้อหา โค้ดตัวอย่าง และทดลองปรับค่าบนตัวจำลอง',
+        s1_sim_tag: 'ตัวจำลอง: Pixel Matrix + ROI',
+        s1_title: 'Session 1: Setup & Computer Vision Basics',
+        s1_desc: 'ปูพื้นฐาน Computer Vision การติดตั้งเครื่องมือ Virtual Environment พื้นฐาน Python โครงสร้างภาพแบบ NumPy Array และคำสั่งหลักของ OpenCV',
+        s1_t1: 'VSCode, Python Extensions, Integrated Terminal และ Virtual Environment (venv)',
+        s1_t2: 'โครงสร้างภาพแบบ NumPy ndarray (H, W, C) และระบบสี BGR, RGB, HSV, Grayscale',
+        s1_t3: 'Array Slicing / Region of Interest (ROI) และการเปิดกล้องด้วย VideoCapture(0)',
+        s2_sim_tag: 'ตัวจำลอง: Image Pipeline',
+        s2_title: 'Session 2: Image Processing & Object Detection',
+        s2_desc: 'เรียนรู้การวาดกราฟิกบนภาพ การลดสัญญาณรบกวน การแยกขอบและรูปทรง ระบบตรวจจับการเคลื่อนไหว และการตรวจจับใบหน้าด้วย Haar Cascade',
+        s2_t1: 'ระบบพิกัด OpenCV และการวาดกราฟิก (line, rectangle, circle, putText)',
+        s2_t2: 'GaussianBlur, Thresholding + THRESH_OTSU, Canny Edge และ findContours',
+        s2_t3: 'Motion Detection (absdiff + dilate + contourArea) และ Haar Cascade Face Detection',
+        s3_sim_tag: 'ตัวจำลอง: 21 Landmarks + OCR',
+        s3_title: 'Session 3: Advanced Vision & Automation',
+        s3_desc: 'ยกระดับสู่การสกัดข้อความจากภาพด้วย Tesseract OCR การตรวจจับโครงสร้างมือ 21 จุดด้วย MediaPipe และเชื่อมต่อไปยังระบบอัตโนมัติ',
+        s3_t1: 'Tesseract OCR (pytesseract), Preprocessing, lang และ --psm modes (6, 7, 8, 13)',
+        s3_t2: 'MediaPipe Hands 21 Landmarks, กฎ BGR เป็น RGB และการแปลง Normalized เป็น Pixel',
+        s3_t3: 'Euclidean Distance (Pinch < 40px), PyAutoGUI และบันทึกหลักฐานด้วย datetime + imwrite',
+        s4_sim_tag: 'ตัวจำลอง: Decision + Smoothing',
+        s4_title: 'Session 4: Final Project & Showcase',
+        s4_desc: 'ประกอบความรู้ทั้งหมดเป็นผลงาน 1 ชิ้นตามโครงสร้างมาตรฐาน ปรับจูนประสิทธิภาพ FPS แก้ไขปัญหาที่พบบ่อย และเตรียมนำเสนอ Demo 5 นาที',
+        s4_t1: 'โครงสร้างโฟลเดอร์มาตรฐาน (venv, requirements.txt, main.py, utils.py) และการวัด FPS',
+        s4_t2: 'โค้ดฉบับเต็มทั้ง 3 โปรเจกต์: Hand Skeleton, Face Recognition (dlib / LBPH), License Plate OCR',
+        s4_t3: 'รายการตรวจสอบ Must-Have, เกณฑ์คะแนน 100 คะแนน (+10 Bonus) และโครงสร้าง Demo 5 นาที',
+        open_session: 'เข้าสู่บทเรียน',
+        sec_projects: '3 โปรเจกต์ทางเลือกใน Session 4',
+        sec_projects_sub: 'ผู้เรียนเลือกพัฒนา 1 โปรเจกต์ที่ตรงกับความสนใจและอุปกรณ์ที่มี โดยใช้โค้ดตั้งต้นในโฟลเดอร์ starter_code/',
+        pa_title: 'Hand Skeleton & Gesture Control',
+        pa_desc: 'ตรวจจับมือ 21 จุดแบบ Real-time นับจำนวนนิ้ว 0–5 และควบคุมเมาส์ คลิกซ้าย หรือกด Spacebar ด้วยท่าทางมือ',
+        pb_title: 'Face Recognition & Attendance',
+        pb_desc: 'แยกแยะบุคคลหน้ากล้องด้วย face_recognition (128-d Encoding) หรือ OpenCV LBPH พร้อมบันทึกเวลาลง attendance.csv',
+        pc_title: 'License Plate OCR (ALPR)',
+        pc_desc: 'หาตำแหน่งป้ายทะเบียนด้วย Canny + Contour + Aspect Ratio ทำ Preprocessing ขยาย 2x และอ่านข้อความด้วย Tesseract',
+        sec_resources: 'ไฟล์โค้ดตัวอย่างและคู่มือปฏิบัติการ',
+        sec_resources_sub: 'ไฟล์ทั้งหมดอยู่ในชุดแพ็กเกจ ZIP เดียวกัน สามารถเปิดดูหรือคัดลอกคำสั่งไปรันในเครื่องได้ทันที',
+        res_files_title: 'รายการไฟล์พร้อมใช้งานในแพ็กเกจ',
+        setup_title: 'เตรียมเครื่องมือ ดาวน์โหลด ตั้งค่า PATH และสภาพแวดล้อมก่อนเริ่มเรียน',
+        setup_sub: 'คู่มือการเลือกดาวน์โหลดซอฟต์แวร์เวอร์ชันเสถียร (LTS) การเข้าใจ Environment PATH การแยก Global/Local Environment ข้ามระบบปฏิบัติการ และส่วนเสริม VSCode ที่จำเป็นสำหรับโปรเจกต์นี้',
+        dl_h3: '1. ซอฟต์แวร์ที่ต้องดาวน์โหลดเพิ่มเติม (ไปที่ไหน และเลือกตัวไหน)',
+        dl_th1: 'ซอฟต์แวร์', dl_th2: 'แหล่งดาวน์โหลดทางการ', dl_th3: 'เวอร์ชัน / ตัวติดตั้งที่ควรเลือก', dl_th4: 'การใช้งานในคอร์สนี้',
+        dl_py_ver: 'Python 3.11 หรือ 3.12 (Stable) — Windows ให้ติ๊ก Add python.exe to PATH',
+        dl_py_use: 'ภาษาหลักสำหรับ OpenCV, MediaPipe, NumPy และสคริปต์ทุกเซสชัน',
+        dl_vs_ver: 'User Installer (x64 Windows) / Universal (macOS) / .deb (Linux) — ติ๊ก Add to PATH',
+        dl_vs_use: 'Editor หลักสำหรับเขียน Python, HTML/CSS/JS และใช้งาน Integrated Terminal',
+        dl_git_ver: 'Standalone Installer (64-bit) — บน Windows จะติดตั้ง Git Bash มาให้ด้วย',
+        dl_git_use: 'จัดการเวอร์ชันโค้ด (commit/push ขึ้น GitHub) และใช้ Git Bash บน Windows',
+        dl_tes_ver: 'Windows: ตัวติดตั้ง 64-bit (ติ๊กภาษา Thai เพิ่ม) / macOS: brew install tesseract tesseract-lang',
+        dl_tes_use: 'จำเป็นสำหรับ Session 3 (OCR) และ Project C (License Plate ALPR)',
+        dl_node_ver: 'เลือกเวอร์ชัน LTS (Long-Term Support) เสมอ แทนเวอร์ชัน Current',
+        dl_node_use: 'ช่วยตรวจสอบไวยากรณ์ JS และต่อยอดสร้าง Web App / เครื่องมือ Dev',
+        lts_h4: 'ทำไมต้องเลือก LTS หรือเวอร์ชันเสถียร (Stable)?',
+        lts_p: 'LTS (Long-Term Support) คือรุ่นที่ผู้พัฒนาดูแลแก้บั๊กและช่องโหว่ความปลอดภัยระยะยาว ไม่เปลี่ยนโครงสร้างคำสั่งกะทันหัน สำหรับงาน Python Computer Vision ควรใช้รุ่นเสถียร (เช่น Python 3.11–3.12) แทนรุ่นใหม่ล่าสุดที่เพิ่งออก เพราะไลบรารีอย่าง OpenCV, MediaPipe และ dlib มักออกตัวติดตั้งสำเร็จรูป (Pre-built Wheel) รองรับรุ่นเสถียรก่อน ช่วยลดปัญหาติดตั้งไม่ผ่านหรือต้องคอมไพล์ C++ เอง',
+        path_h4: 'ต้องตั้งค่า Environment PATH ไหม และทำเพื่ออะไร?',
+        path_p: 'ต้องตั้งค่าครับ (เช่น ติ๊ก Add to PATH ตอนติดตั้ง Python, VSCode และเพิ่มโฟลเดอร์ Tesseract-OCR ลง System PATH) เพราะ PATH คือรายการโฟลเดอร์ที่ระบบปฏิบัติการจะไปค้นหาเมื่อเราพิมพ์คำสั่งสั้นๆ เช่น python, pip, git หรือ tesseract ใน Terminal หากไม่เพิ่มลง PATH ระบบจะฟ้อง "command not found" หรือ "is not recognized" และไม่สามารถเรียกใช้เครื่องมือจากโฟลเดอร์โปรเจกต์ได้โดยตรง',
+        env_h3: '2. Global Environment vs Local Environment (venv) และการจัดการข้าม OS / เครื่องมือ AI',
+        env_th1: 'หัวข้อเปรียบเทียบ', env_th2: 'Global Environment (สภาพแวดล้อมหลักของเครื่อง)', env_th3: 'Local Environment / venv (สภาพแวดล้อมเฉพาะโปรเจกต์)',
+        env_r1_k: 'ตำแหน่งที่ติดตั้งไลบรารี', env_r1_g: 'ติดตั้งรวมที่โฟลเดอร์ Python กลางของทั้งเครื่อง ทุกโปรเจกต์ใช้ร่วมกัน', env_r1_l: 'แยกอยู่ในโฟลเดอร์ venv/ ภายในโปรเจกต์นั้นๆ เท่านั้น',
+        env_r2_k: 'ความเสี่ยงเวอร์ชันชนกัน', env_r2_g: 'สูงมาก — โปรเจกต์ A ที่ต้องการ NumPy 1.x อาจพังเมื่อโปรเจกต์ B อัปเกรดเป็น NumPy 2.x', env_r2_l: 'ไม่มี — แต่ละโปรเจกต์มีเวอร์ชันไลบรารีอิสระ ลบทิ้งได้โดยไม่กระทบเครื่องหลัก',
+        env_r3_k: 'การส่งต่อข้าม OS และ Git', env_r3_g: 'ติดตามได้ยากว่าโปรเจกต์นี้ใช้ไลบรารีตัวไหนบ้าง', env_r3_l: 'ใส่ venv/ ใน .gitignore (ห้าม push ขึ้น Git เพราะไฟล์ binary ผูกกับ OS) แล้วแชร์ไฟล์ requirements.txt แทน',
+        ai_env_h4: 'แนวทางจัดการเมื่อนักเรียนใช้ OS ต่างกัน และใช้ AI ช่วยเขียนโค้ดต่างกัน',
+        ai_env_1: 'สร้าง venv ใหม่ทุกโปรเจกต์ และตรวจสอบให้เห็น (venv) นำหน้าบรรทัด Terminal ทุกครั้งก่อนรัน pip install (โดยเฉพาะเมื่อคัดลอกคำสั่งมาจาก ChatGPT, Gemini, Claude หรือ Copilot)',
+        ai_env_2: 'เลือกคำสั่งเปิดใช้งานให้ตรงกับ Shell ของเครื่องตัวเอง (อย่าคัดลอกคำสั่ง macOS/Linux ที่ AI แนะนำไปวางใน Windows CMD หรือ PowerShell โดยไม่ปรับ Path)',
+        ai_env_3: 'เมื่อติดตั้งไลบรารีใหม่ตามคำแนะนำของ AI ให้บันทึกอัปเดตลง requirements.txt เสมอ เพื่อให้เพื่อนร่วมทีมที่ใช้คนละ OS รันตามได้ตรงกัน',
+        ext_h3: '3. VSCode Extensions แนะนำสำหรับโปรเจกต์นี้ (Python, Web/HTML และ Git)',
+        ext_cat1: 'Python & Computer Vision',
+        ext_p1: 'รัน ดีบัก และเลือก Interpreter จาก venv อัตโนมัติ',
+        ext_p2: 'เติมโค้ดอัตโนมัติ (IntelliSense) และตรวจชนิดข้อมูลสำหรับ OpenCV/NumPy',
+        ext_p3: 'Python Linter & Formatter ความเร็วสูง จับ Error และจัดฟอร์แมต PEP 8',
+        ext_p4: 'จัดเยื้องย่อหน้าอัตโนมัติ ลดปัญหา IndentationError',
+        ext_cat2: 'HTML / CSS / JS (เว็บประกอบการเรียน)',
+        ext_w1: 'รันไฟล์ HTML บน Localhost พร้อมรีเฟรชหน้าเว็บอัตโนมัติเมื่อบันทึกโค้ด',
+        ext_w2: 'แก้ชื่อ HTML tag เปิดแล้ว tag ปิดเปลี่ยนตามทันที',
+        ext_w3: 'เติมชื่อไฟล์และ Path อัตโนมัติเมื่ออ้างอิงไฟล์ภาพหรือลิงก์',
+        ext_w4: 'ตรวจ Linter โครงสร้าง HTML และจัดฟอร์แมตโค้ดเว็บให้สะอาดตา',
+        ext_cat3: 'Productivity, Git & Docs',
+        ext_g1: 'แสดงข้อความ Error และ Warning ตรงท้ายบรรทัดโค้ดทันที',
+        ext_g2: 'ดูประวัติการแก้โค้ด เปรียบเทียบ Diff และจัดการ Git ใน VSCode',
+        ext_g3: 'พรีวิวคู่มือ README.md พร้อมตารางและบล็อกโค้ดแบบเรียลไทม์',
+        setup_title: 'Pre-Course Downloads, LTS, PATH & Environment Guide',
+        setup_sub: 'Where to download stable/LTS tools, why Environment PATH matters, how to separate Global vs Local (venv) environments across OS and AI assistants, and recommended VSCode extensions.',
+        dl_h3: '1. Required & Recommended Downloads (Where to Get & What to Choose)',
+        dl_th1: 'Software', dl_th2: 'Official Download', dl_th3: 'Recommended Version / Installer', dl_th4: 'Role in This Workshop',
+        dl_py_ver: 'Python 3.11 or 3.12 (Stable) — On Windows, check "Add python.exe to PATH"',
+        dl_py_use: 'Core language for OpenCV, MediaPipe, NumPy, and all lab scripts',
+        dl_vs_ver: 'User Installer (Windows x64) / Universal (macOS) / .deb (Linux) — Check "Add to PATH"',
+        dl_vs_use: 'Primary IDE for Python, HTML/CSS/JS, and Integrated Terminal',
+        dl_git_ver: 'Standalone Installer (64-bit) — Bundles Git Bash on Windows',
+        dl_git_use: 'Version control (GitHub commit/push) and Unix-like Git Bash shell on Windows',
+        dl_tes_ver: 'Windows: 64-bit installer (check Thai language data) / macOS: brew install tesseract tesseract-lang',
+        dl_tes_use: 'Required for Session 3 (OCR) and Project C (License Plate ALPR)',
+        dl_node_ver: 'Always choose the LTS (Long-Term Support) release over Current',
+        dl_node_use: 'JavaScript syntax checking and extending web/dev tooling',
+        lts_h4: 'Why Choose LTS or a Stable Release?',
+        lts_p: 'LTS (Long-Term Support) releases receive long-term security and stability fixes without breaking API changes. For Python Computer Vision, choose a mature stable branch (Python 3.11–3.12) instead of a brand-new bleeding-edge release because OpenCV, MediaPipe, and dlib publish pre-built binary wheels for stable branches first, preventing C++ compilation failures.',
+        path_h4: 'Do You Need Environment PATH, and Why?',
+        path_p: 'Yes. Always check "Add to PATH" when installing Python and VSCode, and add the Tesseract-OCR folder to System PATH on Windows. PATH is the list of directories your OS searches when you type short commands like python, pip, git, or tesseract. Without PATH, the terminal throws "command not found" or "is not recognized".',
+        env_h3: '2. Global Environment vs Local Environment (venv) Across OS & AI Tools',
+        env_th1: 'Comparison', env_th2: 'Global Environment (System-Wide)', env_th3: 'Local Environment / venv (Project-Isolated)',
+        env_r1_k: 'Package Location', env_r1_g: 'Installed into one shared system Python directory used by every project', env_r1_l: 'Isolated inside the project venv/ directory only',
+        env_r2_k: 'Version Conflicts', env_r2_g: 'High — Project A needing NumPy 1.x breaks when Project B upgrades to NumPy 2.x', env_r2_l: 'None — Each project keeps independent versions and can be deleted cleanly',
+        env_r3_k: 'Cross-OS & Git Sharing', env_r3_g: 'Hard to track which libraries belong to a specific project', env_r3_l: 'Add venv/ to .gitignore (never push OS-specific binaries) and share requirements.txt instead',
+        ai_env_h4: 'Best Practices When Students Use Different OS & Different AI Assistants',
+        ai_env_1: 'Create a dedicated venv per project and confirm (venv) appears in your prompt before running any pip install suggested by ChatGPT, Gemini, Claude, or Copilot.',
+        ai_env_2: 'Match activation commands to your actual shell (never paste Linux/macOS commands suggested by an AI directly into Windows CMD or PowerShell without adjusting paths).',
+        ai_env_3: 'Whenever you install a new package suggested by an AI tool, record it in requirements.txt so teammates on other operating systems can reproduce your setup.',
+        ext_h3: '3. Recommended VSCode Extensions for This Project (Python, Web/HTML & Git)',
+        ext_cat1: 'Python & Computer Vision',
+        ext_p1: 'Run, debug, and automatically select your project venv interpreter',
+        ext_p2: 'Fast IntelliSense autocomplete and type checking for OpenCV/NumPy',
+        ext_p3: 'Ultra-fast Python linter & formatter catching errors and enforcing PEP 8',
+        ext_p4: 'Automatic Python block indentation to prevent IndentationError',
+        ext_cat2: 'HTML / CSS / JS (Companion Web App)',
+        ext_w1: 'Launch HTML pages on localhost with instant live reload on save',
+        ext_w2: 'Automatically renames the paired closing/opening HTML tag as you edit',
+        ext_w3: 'Autocompletes local file paths and links (href, src, image paths)',
+        ext_w4: 'HTML linter for valid markup plus consistent code formatting for HTML/CSS/JS',
+        ext_cat3: 'Productivity, Git & Docs',
+        ext_g1: 'Displays inline error and warning diagnostics right at the end of each line',
+        ext_g2: 'Inspect commit history, inline blame, diffs, and Git workflows in VSCode',
+        ext_g3: 'Rich live preview for README.md tables and code blocks',
+        res_readme: 'คู่มือติดตั้งและทำปฏิบัติการ 2 ภาษา (Bash/Zsh, Git Bash, PowerShell, CMD, WSL2)',
+        quick_run_note: 'คำแนะนำการรันคำสั่ง: ควรคัดลอกและรันทีละคำสั่ง (Line-by-Line) ไม่ควรวางทั้งบล็อกพร้อมกัน เพื่อให้ตรวจสอบได้ว่ามี (venv) ขึ้นหน้าบรรทัดก่อนเริ่ม pip install และป้องกันคำสั่งถัดไปรันข้าม Error ลง Global Python (สำหรับผู้ใช้ WSL2 บน Windows แม้จะใช้คำสั่งแบบ Bash / Zsh แต่ WSL2 เข้าถึง Webcam และหน้าต่าง OpenCV โดยตรงได้ยาก แนะนำให้รันผ่าน Git Bash หรือ PowerShell บน Windows โดยตรง)',
+        res_boiler: 'โครงโค้ดกลางสำหรับเปิดกล้อง 640x480 และวัดค่า FPS',
+        res_req: 'รายการไลบรารีพื้นฐานสำหรับติดตั้งด้วย pip install -r',
+        res_projects: 'โค้ดตั้งต้นครบทุก Lab (Session 1–3) และโปรเจกต์ปลายทางทั้ง 3 แบบ',
+        btn_download: 'เปิด / ดาวน์โหลด',
+        btn_view_s4: 'ดูใน Session 4',
+        res_quick_title: 'คำสั่งเริ่มต้นสภาพแวดล้อม (Quick Start)',
+        btn_copy: 'คัดลอกโค้ด',
+        btn_copied: 'คัดลอกแล้ว',
+        footer_text: 'Computer Vision Workshop Series — สื่อการสอนเชิงโต้ตอบแบบ Offline (HTML5 / CSS3 / Vanilla JavaScript)'
+      },
+      en: {
+        nav_home: 'Home',
+        nav_s1: 'Session 1',
+        nav_s2: 'Session 2',
+        nav_s3: 'Session 3',
+        nav_s4: 'Session 4',
+        hero_eyebrow: 'PYTHON + OPENCV WORKSHOP TRACK',
+        hero_title: 'Computer Vision Workshop Series Interactive Course',
+        hero_desc: 'A complete 4-session interactive curriculum covering environment setup, NumPy and OpenCV fundamentals, image processing and object detection, Tesseract OCR and MediaPipe Hands, through to full capstone project implementation.',
+        btn_start: 'Start Session 1',
+        btn_resources: 'Starter Code & Lab Manual',
+        stat_sessions: 'Sequential Workshop Sessions',
+        stat_sims: 'Interactive Browser Simulators',
+        stat_projects: 'Capstone Projects with Full Code',
+        stat_bilingual: 'Bilingual & Offline Ready',
+        sec_curriculum: '4-Session Curriculum Overview',
+        sec_curriculum_sub: 'Select any session below to study core concepts, inspect code examples, and experiment with interactive simulators.',
+        s1_sim_tag: 'Simulator: Pixel Matrix + ROI',
+        s1_title: 'Session 1: Setup & Computer Vision Basics',
+        s1_desc: 'Foundations of Computer Vision, VSCode and Virtual Environment setup, Python refresher, NumPy image arrays, and core OpenCV operations.',
+        s1_t1: 'VSCode, Python Extensions, Integrated Terminal, and Virtual Environment (venv)',
+        s1_t2: 'Image structure as NumPy ndarray (H, W, C) and color spaces: BGR, RGB, HSV, Grayscale',
+        s1_t3: 'Array Slicing / Region of Interest (ROI) and live webcam capture with VideoCapture(0)',
+        s2_sim_tag: 'Simulator: Image Pipeline',
+        s2_title: 'Session 2: Image Processing & Object Detection',
+        s2_desc: 'Drawing graphics on frames, noise reduction, edge and contour analysis, frame-differencing motion detection, and Haar Cascade face detection.',
+        s2_t1: 'OpenCV coordinate system and drawing primitives (line, rectangle, circle, putText)',
+        s2_t2: 'GaussianBlur, Thresholding + THRESH_OTSU, Canny Edge Detection, and findContours',
+        s2_t3: 'Motion Detection (absdiff + dilate + contourArea) and Haar Cascade Face Detection',
+        s3_sim_tag: 'Simulator: 21 Landmarks + OCR',
+        s3_title: 'Session 3: Advanced Vision & Automation',
+        s3_desc: 'Text extraction with Tesseract OCR, 21-point hand landmark tracking with MediaPipe, and connecting vision outputs to OS automation.',
+        s3_t1: 'Tesseract OCR (pytesseract), preprocessing pipeline, lang, and --psm modes (6, 7, 8, 13)',
+        s3_t2: 'MediaPipe Hands 21 Landmarks, BGR-to-RGB rule, and Normalized-to-Pixel conversion',
+        s3_t3: 'Euclidean Distance (Pinch < 40px), PyAutoGUI automation, and timestamped evidence saving',
+        s4_sim_tag: 'Simulator: Decision + Smoothing',
+        s4_title: 'Session 4: Final Project & Showcase',
+        s4_desc: 'Assemble all workshop skills into a production-structured capstone project, optimize FPS, resolve common pitfalls, and deliver a 5-minute demo.',
+        s4_t1: 'Standard project layout (venv, requirements.txt, main.py, utils.py) and FPS optimization',
+        s4_t2: 'Complete code for 3 tracks: Hand Skeleton, Face Recognition (dlib / LBPH), License Plate OCR',
+        s4_t3: 'Interactive Must-Have checklist, 100-point rubric (+10 Bonus), and 5-minute demo structure',
+        open_session: 'Open Session',
+        sec_projects: '3 Capstone Project Tracks (Session 4)',
+        sec_projects_sub: 'Choose one project matching your goals and hardware. All starter scripts are included inside starter_code/.',
+        pa_title: 'Hand Skeleton & Gesture Control',
+        pa_desc: 'Track 21 hand landmarks in real time, count raised fingers (0-5), and control mouse movement, clicks, and Spacebar.',
+        pb_title: 'Face Recognition & Attendance',
+        pb_desc: 'Identify faces using face_recognition (128-d encoding) or OpenCV LBPH and automatically log entries to attendance.csv.',
+        pc_title: 'License Plate OCR (ALPR)',
+        pc_desc: 'Locate plates via Canny + Contours + Aspect Ratio, apply 2x preprocessing, extract text with Tesseract, and log to plates.csv.',
+        sec_resources: 'Starter Code & Lab Manual',
+        sec_resources_sub: 'All files are bundled inside this ready-to-run ZIP package for immediate offline study and local execution.',
+        res_files_title: 'Bundled Package Resources',
+        res_readme: 'Bilingual Step-by-Step Lab Manual (Bash/Zsh, Git Bash, PowerShell, CMD, WSL2)',
+        quick_run_note: 'Execution Note: Run commands one line at a time (Line-by-Line) rather than pasting the entire block at once so you can confirm (venv) is active before pip install and avoid installing packages into global Python if an earlier command fails. For Windows WSL2 users: syntax matches Bash/Zsh, but native webcam and OpenCV GUI access is limited; use Git Bash, PowerShell, or CMD directly on Windows for camera labs.',
+        res_boiler: 'Shared webcam boilerplate (640x480) with live FPS counter',
+        res_req: 'Base dependency list for pip install -r requirements.txt',
+        res_projects: 'All Session 1-3 lab solutions plus full starter scripts for Projects A, B, and C',
+        btn_download: 'Open / Download',
+        btn_view_s4: 'View in Session 4',
+        res_quick_title: 'Quick Environment Setup Commands',
+        btn_copy: 'Copy Code',
+        btn_copied: 'Copied',
+        footer_text: 'Computer Vision Workshop Series — Offline Interactive Learning Suite (HTML5 / CSS3 / Vanilla JavaScript)'
+      }
+    };
+
+    const SHELL_CMDS = {
+      bash: `# 1. Navigate to starter_code directory
+cd starter_code
+
+# 2. Create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Upgrade pip and install core libraries
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Verify OpenCV and run boilerplate
+python -c "import cv2; print(cv2.__version__)"
+python boilerplate.py`,
+      gitbash: `# 1. Navigate to starter_code directory (use forward slash / in Git Bash)
+cd starter_code
+
+# 2. Create and activate virtual environment (Windows uses Scripts/, Git Bash uses /)
+python -m venv venv
+source venv/Scripts/activate
+
+# 3. Upgrade pip and install core libraries (run after seeing (venv))
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Verify OpenCV and run boilerplate
+python -c "import cv2; print(cv2.__version__)"
+python boilerplate.py`,
+      powershell: `# 1. Navigate to starter_code directory
+cd starter_code
+
+# 2. Create and activate virtual environment
+python -m venv venv
+.\\venv\\Scripts\\Activate.ps1
+
+# 3. Upgrade pip and install core libraries
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Verify OpenCV and run boilerplate
+python -c "import cv2; print(cv2.__version__)"
+python boilerplate.py`,
+      cmd: `REM 1. Navigate to starter_code directory
+cd starter_code
+
+REM 2. Create and activate virtual environment
+python -m venv venv
+venv\\Scripts\\activate.bat
+
+REM 3. Upgrade pip and install core libraries
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+REM 4. Verify OpenCV and run boilerplate
+python -c "import cv2; print(cv2.__version__)"
+python boilerplate.py`
+    };
+
+    let currentLang = 'th';
+    let currentShell = 'bash';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('cv_workshop_lang', lang); } catch (e) {}
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+    }
+
+    function setShell(shell) {
+      currentShell = shell;
+      document.querySelectorAll('.tab-btn[data-shell]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.shell === shell);
+      });
+      document.getElementById('shell-label').textContent = shell;
+      document.getElementById('quick-code').textContent = SHELL_CMDS[shell];
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        const orig = I18N[currentLang].btn_copy;
+        btn.textContent = I18N[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].btn_copy || orig; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+    document.querySelectorAll('.tab-btn[data-shell]').forEach(btn => {
+      btn.addEventListener('click', () => setShell(btn.dataset.shell));
+    });
+    document.getElementById('copy-quick').addEventListener('click', (e) => {
+      copyText(SHELL_CMDS[currentShell], e.currentTarget);
+    });
+
+    try {
+      const saved = localStorage.getItem('cv_workshop_lang');
+      if (saved === 'th' || saved === 'en') currentLang = saved;
+    } catch (e) {}
+    setLanguage(currentLang);
+    setShell('bash');
+  </script>
+</body>
+</html>

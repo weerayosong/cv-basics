@@ -1,0 +1,26 @@
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Generated test images & runtime outputs
+starter_code/sample.jpg
+starter_code/ocr_sample.png
+starter_code/sample_plate.jpg
+starter_code/output_*.jpg
+starter_code/snapshot_*.jpg
+**/output/
+
+# Privacy: personal face photos
+**/known_faces/*.jpg
+**/known_faces/*.jpeg
+**/known_faces/*.png
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/

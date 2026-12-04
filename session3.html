@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 3: Advanced Vision &amp; Automation — CV Workshop Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --primary: #0284C7;
+      --primary-light: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans Thai', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 15px; }
+    code, pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .nav-link:hover { background: var(--bg); color: var(--text); text-decoration: none; }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); flex-shrink: 0; }
+    .lang-btn { border: none; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 600; font-family: inherit; color: var(--text-muted); cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #FFF; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    .page-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); background: var(--primary-soft); border: 1px solid #BAE6FD; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .page-header h1 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 700; margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); max-width: 780px; }
+    .toc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .toc-pill { font-size: 12.5px; font-weight: 500; color: var(--text-muted); background: var(--bg); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px; }
+    .toc-pill:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; margin-bottom: 22px; }
+    .section-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); text-transform: uppercase; margin-bottom: 4px; }
+    .section h2 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .section h3 { font-size: 16px; font-weight: 700; margin: 18px 0 8px; }
+    .section p { color: var(--text-muted); margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+    .subcard h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .subcard p, .subcard li { font-size: 13.5px; color: var(--text-muted); }
+    .subcard ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    .callout { background: var(--primary-soft); border: 1px solid #BAE6FD; border-left: 3px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 16px; margin: 14px 0; font-size: 13.8px; color: #0C4A6E; }
+
+    .table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .code-wrap { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); border: 1px solid #1E293B; overflow: hidden; margin: 12px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #1E293B; border-bottom: 1px solid #334155; font-size: 12px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .copy-btn { background: #334155; color: #F8FAFC; border: 1px solid #475569; padding: 3px 10px; border-radius: 4px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    pre.code-body { padding: 14px 16px; overflow-x: auto; font-size: 12.6px; line-height: 1.6; }
+
+    /* Simulators */
+    .sim-box { border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); padding: 20px; margin-top: 14px; }
+    .sim-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+    .svg-stage { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+    #handSvg { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; user-select: none; }
+    .lm-node { cursor: pointer; transition: r 0.12s; }
+    .lm-node:hover { stroke: #0F172A; stroke-width: 2; }
+    .metric-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px; }
+    .metric-line { font-family: 'JetBrains Mono', monospace; font-size: 12.6px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 4px; margin-top: 6px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .status-pinch { background: var(--success-soft); color: var(--success); border: 1px solid #A7F3D0; }
+    .status-open { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .pill-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); padding: 6px 11px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .pill-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .ocr-preview { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-bottom: 12px; }
+    .plate-mock { display: inline-block; padding: 10px 24px; border: 2px solid #0F172A; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.08em; transition: all 0.2s; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: inherit; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-primary:hover { background: #0369A1; color: #FFF; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 13px; color: var(--text-subtle); }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .sim-grid { grid-template-columns: 1fr; }
+      .section { padding: 20px 18px; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span>CV Workshop Series</span>
+      </a>
+      <nav class="nav-links" aria-label="Course Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">หน้าหลัก</a>
+        <a href="session1.html" class="nav-link" data-i18n="nav_s1">Session 1</a>
+        <a href="session2.html" class="nav-link" data-i18n="nav_s2">Session 2</a>
+        <a href="session3.html" class="nav-link active" data-i18n="nav_s3">Session 3</a>
+        <a href="session4.html" class="nav-link" data-i18n="nav_s4">Session 4</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="page-header">
+      <span class="badge">SESSION 3 OF 4</span>
+      <h1 data-i18n="page_title">Advanced Vision &amp; Automation (OCR, MediaPipe Hands, PyAutoGUI)</h1>
+      <p data-i18n="page_sub">เจาะลึกการสกัดข้อความด้วย Tesseract OCR การตรวจจับโครงสร้างมือ 21 จุดด้วย MediaPipe Hands การแปลงพิกัด Normalized เป็น Pixel การคำนวณระยะห่าง Euclidean Distance และการสั่งงานระบบอัตโนมัติพร้อมบันทึกหลักฐาน</p>
+      <div class="toc-bar">
+        <a href="#ocr" class="toc-pill" data-i18n="toc_1">1. Tesseract OCR &amp; --psm Simulator</a>
+        <a href="#mediapipe" class="toc-pill" data-i18n="toc_2">2. MediaPipe 21 Landmarks Simulator</a>
+        <a href="#automation" class="toc-pill" data-i18n="toc_3">3. PyAutoGUI &amp; Saving Evidence</a>
+      </div>
+    </header>
+
+    <!-- Part 1: Tesseract OCR -->
+    <section class="section" id="ocr">
+      <div class="section-kicker">PART 1 — OPTICAL CHARACTER RECOGNITION (TESSERACT OCR)</div>
+      <h2 data-i18n="p1_h2">การสกัดข้อความด้วย Tesseract OCR และกฎ "Garbage In = Garbage Out"</h2>
+      <p data-i18n="p1_p1">Tesseract เป็น Open-source OCR Engine ที่ดูแลโดย Google รองรับมากกว่า 100 ภาษารวมถึงภาษาไทย ใช้ร่วมกับ Python ผ่านไลบรารี pytesseract โดยการทำ Preprocessing (Grayscale -&gt; GaussianBlur -&gt; THRESH_OTSU) ช่วยเพิ่มความแม่นยำจาก ~60% เป็น 90%+</p>
+
+      <div class="callout" data-i18n="ocr_path_note">
+        การตั้งค่า Windows: ติดตั้งโปรแกรม Tesseract-OCR ก่อน แล้วระบุ Path ด้วย r-string: pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+      </div>
+
+      <!-- OCR PSM Simulator -->
+      <div class="sim-box">
+        <div class="section-kicker">INTERACTIVE SIMULATOR 1</div>
+        <h3 style="margin-top:2px;" data-i18n="ocr_sim_h">Tesseract --psm Mode &amp; Preprocessing Simulator</h3>
+        <p style="font-size:13.5px;" data-i18n="ocr_sim_p">ทดลองเลือกโหมด Page Segmentation (--psm 6, 7, 8, 13), ภาษา (eng / tha+eng) และเปิด-ปิด Preprocessing เพื่อดูผลลัพธ์ข้อความและโค้ดที่เปลี่ยนแปลงทันที</p>
+
+        <div class="btn-row" id="psmBtns">
+          <button type="button" class="pill-btn" data-psm="6">--psm 6 (Block of text)</button>
+          <button type="button" class="pill-btn active" data-psm="7">--psm 7 (Single line)</button>
+          <button type="button" class="pill-btn" data-psm="8">--psm 8 (Single word)</button>
+          <button type="button" class="pill-btn" data-psm="13">--psm 13 (Raw line)</button>
+        </div>
+
+        <div class="btn-row">
+          <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chkPre" checked /> <span data-i18n="ocr_pre">เปิด Preprocessing (Gray + Blur + OTSU)</span>
+          </label>
+          <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chkThai" /> <span>lang='tha+eng'</span>
+          </label>
+          <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chkRegex" checked /> <span data-i18n="ocr_regex">กรองอักขระด้วย Regex</span>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="ocr-preview">
+            <div style="font-size:12px;color:var(--text-subtle);margin-bottom:8px;" data-i18n="ocr_in_lbl">ภาพป้ายทะเบียนที่ส่งเข้า Tesseract</div>
+            <div class="plate-mock" id="plateMock">C50150</div>
+            <div class="metric-line" id="ocrOutText" style="text-align:left;margin-top:12px;">OCR Output: "C50150" (Est. Accuracy: 95%)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);text-align:left;margin-top:8px;" id="ocrModeNote"></div>
+          </div>
+          <div class="code-wrap" style="margin:0;">
+            <div class="code-header">
+              <span>lab3_1_ocr.py (Live Config)</span>
+              <button type="button" class="copy-btn" id="copy-ocr-btn" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="ocrCodeBox"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: MediaPipe 21 Landmarks -->
+    <section class="section" id="mediapipe">
+      <div class="section-kicker">PART 2 — MEDIAPIPE HANDS (21 LANDMARKS)</div>
+      <h2 data-i18n="p2_h2">การตรวจจับโครงสร้างมือ 21 จุด และการคำนวณ Euclidean Distance</h2>
+      <p data-i18n="p2_p1">MediaPipe Hands ใช้ 2-Stage Pipeline (Palm Detection Model -&gt; Hand Landmark Model) ทำงานได้บน CPU โดยคืนพิกัด 21 จุดแบบ Normalized (0.0–1.0) ซึ่งต้องแปลงเป็นพิกัด Pixel ด้วยสูตร cx = int(lm.x * w), cy = int(lm.y * h) และต้องแปลงสี BGR เป็น RGB ก่อนส่งเข้า hands.process() เสมอ</p>
+
+      <div class="callout" data-i18n="mp_rule">
+        Golden Rule: เข้า MediaPipe = RGB (cv2.COLOR_BGR2RGB) | กลับมาวาดบน OpenCV = frame (BGR) โดยตรง ไม่ต้องแปลงกลับ
+      </div>
+
+      <!-- INTERACTIVE HAND LANDMARKS & PINCH SIMULATOR -->
+      <div class="sim-box">
+        <div class="section-kicker">INTERACTIVE SIMULATOR 2</div>
+        <h3 style="margin-top:2px;" data-i18n="mp_sim_h">MediaPipe 21 Hand Landmarks &amp; Pinch Gesture Simulator</h3>
+        <p style="font-size:13.5px;" data-i18n="mp_sim_p">คลิกที่จุด Landmark หมายเลข 0–20 บนแผนภาพมือเพื่อดูชื่อและพิกัด (บนเฟรม 640x480) และปรับแถบเลื่อนเพื่อขยับปลายนิ้วโป้ง (id=4) กับปลายนิ้วชี้ (id=8) เพื่อทดสอบเงื่อนไข Pinch (distance &lt; 40 px) แบบสดๆ</p>
+
+        <div class="sim-grid">
+          <div class="svg-stage">
+            <svg id="handSvg" viewBox="0 0 360 360" role="img" aria-label="Interactive MediaPipe 21 Hand Landmarks Diagram">
+              <rect x="0" y="0" width="360" height="360" fill="#F8FAFC" rx="8" />
+              <g id="svgConnections" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"></g>
+              <line id="pinchLine" x1="0" y1="0" x2="0" y2="0" stroke="#DC2626" stroke-width="3" stroke-dasharray="5 3" />
+              <circle id="pinchMidCircle" cx="0" cy="0" r="14" fill="rgba(5,150,105,0.22)" stroke="#059669" stroke-width="2" style="display:none;" />
+              <g id="svgLandmarks"></g>
+            </svg>
+            <div style="margin-top:10px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="status-badge status-open" id="pinchBadge">OPEN (dist &gt;= 40px)</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text-muted);" id="distReadout">Distance: 96.4 px</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="metric-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:13.5px;" data-i18n="mp_slider_lbl">จำลองการขยับปลายนิ้วโป้ง (id=4) และนิ้วชี้ (id=8)</strong>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--primary);" id="pinchFactorVal">40%</span>
+              </div>
+              <input type="range" id="slPinch" min="0" max="100" value="35" />
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-subtle);margin-top:4px;">
+                <span data-i18n="mp_far">กางนิ้วออก (ห่าง)</span>
+                <span data-i18n="mp_close">จีบนิ้วชนกัน (Pinch &lt; 40px)</span>
+              </div>
+            </div>
+
+            <div class="metric-box">
+              <h4 style="font-size:14px;margin-bottom:6px;" data-i18n="mp_insp_h">ข้อมูล Landmark ที่เลือก (Frame 640 x 480)</h4>
+              <div class="metric-line" id="lmName">ID 8 — INDEX_FINGER_TIP (Group: INDEX [5-8])</div>
+              <div class="metric-line" id="lmNorm">Normalized: x = 0.422, y = 0.215</div>
+              <div class="metric-line" id="lmPixel">Pixel: cx = int(x * 640) = 270, cy = int(y * 480) = 103</div>
+            </div>
+
+            <div class="metric-box">
+              <h4 style="font-size:14px;margin-bottom:6px;" data-i18n="mp_math_h">การคำนวณ Euclidean Distance แบบสด</h4>
+              <div class="metric-line" id="mathFormula">dist = math.sqrt((ix - tx)**2 + (iy - ty)**2)</div>
+              <div class="metric-line" id="mathAction">Action: Idle (waiting for dist &lt; 40 px)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_grp">กลุ่มนิ้ว</th>
+              <th>Landmark IDs</th>
+              <th data-i18n="th_seq">ลำดับข้อต่อ</th>
+              <th>TIP ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>WRIST</td><td><code>[0]</code></td><td data-i18n="lm_wrist">จุดข้อมือ (จุดอ้างอิงหลัก)</td><td>—</td></tr>
+            <tr><td>THUMB</td><td><code>[1 - 4]</code></td><td>CMC -&gt; MCP -&gt; IP -&gt; TIP</td><td><code>4</code></td></tr>
+            <tr><td>INDEX</td><td><code>[5 - 8]</code></td><td>MCP -&gt; PIP -&gt; DIP -&gt; TIP</td><td><code>8</code></td></tr>
+            <tr><td>MIDDLE</td><td><code>[9 - 12]</code></td><td>MCP -&gt; PIP -&gt; DIP -&gt; TIP</td><td><code>12</code></td></tr>
+            <tr><td>RING</td><td><code>[13 - 16]</code></td><td>MCP -&gt; PIP -&gt; DIP -&gt; TIP</td><td><code>16</code></td></tr>
+            <tr><td>PINKY</td><td><code>[17 - 20]</code></td><td>MCP -&gt; PIP -&gt; DIP -&gt; TIP</td><td><code>20</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part 3: System Actions & Saving Evidence -->
+    <section class="section" id="automation">
+      <div class="section-kicker">PART 3 — SYSTEM ACTIONS &amp; EVIDENCE LOGGING</div>
+      <h2 data-i18n="p3_h2">การควบคุมคอมพิวเตอร์ด้วย PyAutoGUI และการบันทึกหลักฐานพร้อม Timestamp</h2>
+      <p data-i18n="p3_p1">Computer Vision เปรียบเสมือน "ตา" ของระบบ และ System Actions คือ "มือ" ของระบบ เมื่อเชื่อมต่อกันจะสร้างระบบอัตโนมัติที่สมบูรณ์ ทั้งการบันทึกหลักฐานภาพ/วิดีโอไม่ให้ชื่อไฟล์ซ้ำด้วย datetime และควบคุมเมาส์หรือคีย์บอร์ดด้วย PyAutoGUI</p>
+
+      <div class="grid-2">
+        <div>
+          <h3 data-i18n="ev_h">Action 1: บันทึกหลักฐานด้วย datetime + cv2.imwrite()</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>save_evidence.py</span>
+              <button type="button" class="copy-btn" data-copy-target="code-ev" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="code-ev">import cv2, os
+from datetime import datetime
+
+os.makedirs('evidence', exist_ok=True)
+cap = cv2.VideoCapture(0)
+ret, frame = cap.read()
+
+if ret:
+    ts = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+    filename = f'evidence/evidence_{ts}.jpg'
+    if cv2.imwrite(filename, frame):
+        print(f'Saved: {filename}')
+
+cap.release()</pre>
+          </div>
+        </div>
+
+        <div>
+          <h3 data-i18n="pyauto_h">Action 2: ควบคุมเมาส์/คีย์บอร์ดด้วย PyAutoGUI</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>automation_pyautogui.py</span>
+              <button type="button" class="copy-btn" data-copy-target="code-auto" data-i18n="btn_copy">คัดลอกโค้ด</button>
+            </div>
+            <pre class="code-body" id="code-auto">import pyautogui, time
+
+# Move cursor to corner to abort immediately
+pyautogui.FAILSAFE = True
+
+pyautogui.moveTo(500, 300)
+pyautogui.click()
+pyautogui.press('space')          # Play / Pause
+pyautogui.press('volumeup')       # Volume Up
+pyautogui.hotkey('ctrl', 'c')     # Copy shortcut
+
+# Example: trigger on pinch with cooldown
+if dist &lt; 40:
+    pyautogui.press('space')
+    time.sleep(1.0)</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="subcard">
+          <h4>PyAutoGUI (Primary Choice)</h4>
+          <p data-i18n="cmp_pyauto">ควบคุมได้ทั้งเมาส์และคีย์บอร์ด (moveTo, click, press, hotkey, typewrite) รองรับ Win/Mac/Linux และมีระบบ FAILSAFE ในตัว</p>
+        </div>
+        <div class="subcard">
+          <h4>keyboard / pynput (Alternative)</h4>
+          <p data-i18n="cmp_kb">เน้นงานคีย์บอร์ดและดักจับเหตุการณ์ปุ่มกด (listen / add_hotkey) เหมาะเมื่อไม่จำเป็นต้องควบคุมเมาส์</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="session2.html" class="btn" data-i18n="prev_page">ย้อนกลับ: Session 2</a>
+      <a href="session4.html" class="btn btn-primary" data-i18n="next_page">ถัดไป: Session 4 (Final Project &amp; Showcase)</a>
+    </div>
+  </main>
+
+  <footer>
+    <span data-i18n="footer_text">Computer Vision Workshop Series — Session 3: Advanced Vision &amp; Automation</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      th: {
+        nav_home: 'หน้าหลัก', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Advanced Vision & Automation (OCR, MediaPipe Hands, PyAutoGUI)',
+        page_sub: 'เจาะลึกการสกัดข้อความด้วย Tesseract OCR การตรวจจับโครงสร้างมือ 21 จุดด้วย MediaPipe Hands การแปลงพิกัด Normalized เป็น Pixel การคำนวณระยะห่าง Euclidean Distance และการสั่งงานระบบอัตโนมัติพร้อมบันทึกหลักฐาน',
+        toc_1: '1. Tesseract OCR & --psm Simulator', toc_2: '2. MediaPipe 21 Landmarks Simulator', toc_3: '3. PyAutoGUI & Saving Evidence',
+        p1_h2: 'การสกัดข้อความด้วย Tesseract OCR และกฎ "Garbage In = Garbage Out"',
+        p1_p1: 'Tesseract เป็น Open-source OCR Engine ที่ดูแลโดย Google รองรับมากกว่า 100 ภาษารวมถึงภาษาไทย ใช้ร่วมกับ Python ผ่านไลบรารี pytesseract โดยการทำ Preprocessing (Grayscale -> GaussianBlur -> THRESH_OTSU) ช่วยเพิ่มความแม่นยำจาก ~60% เป็น 90%+',
+        ocr_path_note: "การตั้งค่า Windows: ติดตั้งโปรแกรม Tesseract-OCR ก่อน แล้วระบุ Path ด้วย r-string: pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'",
+        ocr_sim_h: 'Tesseract --psm Mode & Preprocessing Simulator',
+        ocr_sim_p: 'ทดลองเลือกโหมด Page Segmentation (--psm 6, 7, 8, 13), ภาษา (eng / tha+eng) และเปิด-ปิด Preprocessing เพื่อดูผลลัพธ์ข้อความและโค้ดที่เปลี่ยนแปลงทันที',
+        ocr_pre: 'เปิด Preprocessing (Gray + Blur + OTSU)', ocr_regex: 'กรองอักขระด้วย Regex',
+        ocr_in_lbl: 'ภาพป้ายทะเบียนที่ส่งเข้า Tesseract',
+        p2_h2: 'การตรวจจับโครงสร้างมือ 21 จุด และการคำนวณ Euclidean Distance',
+        p2_p1: 'MediaPipe Hands ใช้ 2-Stage Pipeline (Palm Detection Model -> Hand Landmark Model) ทำงานได้บน CPU โดยคืนพิกัด 21 จุดแบบ Normalized (0.0–1.0) ซึ่งต้องแปลงเป็นพิกัด Pixel ด้วยสูตร cx = int(lm.x * w), cy = int(lm.y * h) และต้องแปลงสี BGR เป็น RGB ก่อนส่งเข้า hands.process() เสมอ',
+        mp_rule: 'Golden Rule: เข้า MediaPipe = RGB (cv2.COLOR_BGR2RGB) | กลับมาวาดบน OpenCV = frame (BGR) โดยตรง ไม่ต้องแปลงกลับ',
+        mp_sim_h: 'MediaPipe 21 Hand Landmarks & Pinch Gesture Simulator',
+        mp_sim_p: 'คลิกที่จุด Landmark หมายเลข 0–20 บนแผนภาพมือเพื่อดูชื่อและพิกัด (บนเฟรม 640x480) และปรับแถบเลื่อนเพื่อขยับปลายนิ้วโป้ง (id=4) กับปลายนิ้วชี้ (id=8) เพื่อทดสอบเงื่อนไข Pinch (distance < 40 px) แบบสดๆ',
+        mp_slider_lbl: 'จำลองการขยับปลายนิ้วโป้ง (id=4) และนิ้วชี้ (id=8)',
+        mp_far: 'กางนิ้วออก (ห่าง)', mp_close: 'จีบนิ้วชนกัน (Pinch < 40px)',
+        mp_insp_h: 'ข้อมูล Landmark ที่เลือก (Frame 640 x 480)', mp_math_h: 'การคำนวณ Euclidean Distance แบบสด',
+        th_grp: 'กลุ่มนิ้ว', th_seq: 'ลำดับข้อต่อ', lm_wrist: 'จุดข้อมือ (จุดอ้างอิงหลัก)',
+        p3_h2: 'การควบคุมคอมพิวเตอร์ด้วย PyAutoGUI และการบันทึกหลักฐานพร้อม Timestamp',
+        p3_p1: 'Computer Vision เปรียบเสมือน "ตา" ของระบบ และ System Actions คือ "มือ" ของระบบ เมื่อเชื่อมต่อกันจะสร้างระบบอัตโนมัติที่สมบูรณ์ ทั้งการบันทึกหลักฐานภาพ/วิดีโอไม่ให้ชื่อไฟล์ซ้ำด้วย datetime และควบคุมเมาส์หรือคีย์บอร์ดด้วย PyAutoGUI',
+        ev_h: 'Action 1: บันทึกหลักฐานด้วย datetime + cv2.imwrite()',
+        pyauto_h: 'Action 2: ควบคุมเมาส์/คีย์บอร์ดด้วย PyAutoGUI',
+        cmp_pyauto: 'ควบคุมได้ทั้งเมาส์และคีย์บอร์ด (moveTo, click, press, hotkey, typewrite) รองรับ Win/Mac/Linux และมีระบบ FAILSAFE ในตัว',
+        cmp_kb: 'เน้นงานคีย์บอร์ดและดักจับเหตุการณ์ปุ่มกด (listen / add_hotkey) เหมาะเมื่อไม่จำเป็นต้องควบคุมเมาส์',
+        btn_copy: 'คัดลอกโค้ด', btn_copied: 'คัดลอกแล้ว',
+        prev_page: 'ย้อนกลับ: Session 2', next_page: 'ถัดไป: Session 4 (Final Project & Showcase)',
+        footer_text: 'Computer Vision Workshop Series — Session 3: Advanced Vision & Automation'
+      },
+      en: {
+        nav_home: 'Home', nav_s1: 'Session 1', nav_s2: 'Session 2', nav_s3: 'Session 3', nav_s4: 'Session 4',
+        page_title: 'Advanced Vision & Automation (OCR, MediaPipe Hands, PyAutoGUI)',
+        page_sub: 'Extract text with Tesseract OCR, track 21 real-time hand landmarks with MediaPipe Hands, convert Normalized coordinates to Pixels, compute Euclidean Distance for Pinch gestures, and trigger OS automation with timestamped evidence.',
+        toc_1: '1. Tesseract OCR & --psm Simulator', toc_2: '2. MediaPipe 21 Landmarks Simulator', toc_3: '3. PyAutoGUI & Saving Evidence',
+        p1_h2: 'Text Extraction with Tesseract OCR & "Garbage In = Garbage Out"',
+        p1_p1: 'Tesseract is an open-source OCR Engine maintained by Google supporting 100+ languages including Thai. Applying OpenCV preprocessing (Grayscale -> GaussianBlur -> THRESH_OTSU) raises accuracy from ~60% to 90%+.',
+        ocr_path_note: "Windows Setup: Install the Tesseract-OCR binary first, then configure the executable path using a raw string: pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'",
+        ocr_sim_h: 'Tesseract --psm Mode & Preprocessing Simulator',
+        ocr_sim_p: 'Experiment with Page Segmentation Modes (--psm 6, 7, 8, 13), language packs (eng / tha+eng), and preprocessing toggles to inspect OCR accuracy and generated Python code.',
+        ocr_pre: 'Enable Preprocessing (Gray + Blur + OTSU)', ocr_regex: 'Clean Output with Regex',
+        ocr_in_lbl: 'License Plate Input Sent to Tesseract',
+        p2_h2: 'MediaPipe 21 Hand Landmarks & Euclidean Distance Math',
+        p2_p1: 'MediaPipe Hands uses a 2-stage ML pipeline (Palm Detection -> Hand Landmark Model) running in real time on CPU. Landmarks are normalized (0.0-1.0); multiply by frame width/height for pixel coordinates, and always convert BGR to RGB before calling hands.process().',
+        mp_rule: 'Golden Rule: MediaPipe Input = RGB (cv2.COLOR_BGR2RGB) | OpenCV Drawing = original frame (BGR) directly.',
+        mp_sim_h: 'MediaPipe 21 Hand Landmarks & Pinch Gesture Simulator',
+        mp_sim_p: 'Click any landmark (0-20) on the interactive hand diagram to inspect its normalized and 640x480 pixel coordinates, then drag the slider to move Thumb Tip (id=4) and Index Tip (id=8) to test Pinch detection (< 40 px).',
+        mp_slider_lbl: 'Simulate Thumb Tip (id=4) & Index Tip (id=8) Distance',
+        mp_far: 'Open Hand (Far)', mp_close: 'Pinch Gesture (< 40px)',
+        mp_insp_h: 'Selected Landmark Inspector (Frame 640 x 480)', mp_math_h: 'Live Euclidean Distance Calculation',
+        th_grp: 'Finger Group', th_seq: 'Joint Sequence', lm_wrist: 'Wrist anchor reference point',
+        p3_h2: 'PyAutoGUI Automation & Timestamped Evidence Logging',
+        p3_p1: 'Computer Vision acts as the eyes while System Actions act as the hands. Combine datetime + cv2.imwrite() to save non-overwriting evidence snapshots and PyAutoGUI to trigger mouse and keyboard actions.',
+        ev_h: 'Action 1: Timestamped Evidence with datetime + cv2.imwrite()',
+        pyauto_h: 'Action 2: Mouse & Keyboard Control with PyAutoGUI',
+        cmp_pyauto: 'Controls both mouse and keyboard (moveTo, click, press, hotkey, typewrite), cross-platform (Win/Mac/Linux), with built-in FAILSAFE.',
+        cmp_kb: 'Keyboard-focused alternative supporting global hotkeys and key event listeners when mouse control is not needed.',
+        btn_copy: 'Copy Code', btn_copied: 'Copied',
+        prev_page: 'Previous: Session 2', next_page: 'Next: Session 4 (Final Project & Showcase)',
+        footer_text: 'Computer Vision Workshop Series — Session 3: Advanced Vision & Automation'
+      }
+    };
+
+    let currentLang = 'th';
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('cv_workshop_lang', lang); } catch (e) {}
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      const d = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n];
+      });
+      updateOCRSim();
+      updateHandSim();
+    }
+    function copyText(text, btn) {
+      const done = () => {
+        btn.textContent = I18N[currentLang].btn_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].btn_copy; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); cb();
+    }
+
+    // === SIMULATOR 1: OCR --psm & Preprocessing ===
+    let activePSM = '7';
+    const PSM_NOTES = {
+      th: {
+        '6': '--psm 6: เหมาะกับเอกสารหรือย่อหน้าหลายบรรทัด (อาจตีความขอบป้ายเป็นบรรทัดเพิ่ม)',
+        '7': '--psm 7: แนะนำสำหรับป้ายทะเบียนและข้อความบรรทัดเดียว (Single Line)',
+        '8': '--psm 8: อ่านเป็นคำเดียว (เหมาะเมื่อป้ายไม่มีช่องว่างคั่น)',
+        '13': '--psm 13: Raw line ไม่อาศัยการแบ่งโครงสร้าง เหมาะกับฟอนต์เฉพาะทาง'
+      },
+      en: {
+        '6': '--psm 6: Assumes a uniform block of multi-line text (may misread plate borders).',
+        '7': '--psm 7: Recommended for single-line license plates and headers.',
+        '8': '--psm 8: Treats the image as a single word without spaces.',
+        '13': '--psm 13: Raw line mode bypassing Tesseract layout segmentation.'
+      }
+    };
+
+    function updateOCRSim() {
+      const pre = document.getElementById('chkPre').checked;
+      const thai = document.getElementById('chkThai').checked;
+      const useRegex = document.getElementById('chkRegex').checked;
+      const mock = document.getElementById('plateMock');
+
+      mock.textContent = thai ? '1กข 1234' : 'C50150';
+      if (pre) {
+        mock.style.background = '#FFFFFF';
+        mock.style.color = '#000000';
+        mock.style.filter = 'contrast(1.4)';
+      } else {
+        mock.style.background = '#64748B';
+        mock.style.color = '#CBD5E1';
+        mock.style.filter = 'blur(0.7px)';
+      }
+
+      let raw = thai ? '1กข 1234' : 'C50150';
+      let acc = 94;
+      if (!pre) {
+        raw = thai ? '1กฯ |234-' : 'G50|5O_';
+        acc = 58;
+      } else if (activePSM === '6') {
+        raw = thai ? '1กข 1234\n|' : 'C50150 |';
+        acc = 84;
+      } else if (activePSM === '8') {
+        raw = thai ? '1กข1234' : 'C50150';
+        acc = 91;
+      } else if (activePSM === '13') {
+        raw = thai ? '1กข 1234' : 'C50150';
+        acc = 90;
+      }
+      const cleaned = useRegex ? (thai ? raw.replace(/[^\u0E00-\u0E7FA-Z0-9 ]/gi, '').trim() : raw.replace(/[^A-Z0-9]/gi, '').toUpperCase()) : raw.replace('\n', ' ');
+
+      document.getElementById('ocrOutText').textContent = `OCR Output: "${cleaned}" (Est. Accuracy: ${acc}%)`;
+      document.getElementById('ocrModeNote').textContent = PSM_NOTES[currentLang][activePSM];
+
+      const langArg = thai ? "lang='tha+eng'" : "lang='eng'";
+      const preCode = pre
+        ? `gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\nblur = cv2.GaussianBlur(gray, (5, 5), 0)\ntarget = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]\n`
+        : `target = img  # Raw image (lower accuracy)\n`;
+      const regCode = useRegex
+        ? (thai ? `clean = re.sub(r'[^\\u0E00-\\u0E7FA-Z0-9]', '', text.upper())` : `clean = re.sub(r'[^A-Z0-9]', '', text.upper())`)
+        : `clean = text.strip()`;
+
+      document.getElementById('ocrCodeBox').textContent =
+`import cv2, pytesseract, re
+
+img = cv2.imread('license_plate.jpg')
+${preCode}text = pytesseract.image_to_string(target, ${langArg}, config='--psm ${activePSM}')
+${regCode}
+print('Result:', clean)`;
+    }
+
+    // === SIMULATOR 2: MediaPipe 21 Hand Landmarks ===
+    const LM_META = [
+      ['WRIST', 'WRIST [0]'],
+      ['THUMB_CMC', 'THUMB [1-4]'], ['THUMB_MCP', 'THUMB [1-4]'], ['THUMB_IP', 'THUMB [1-4]'], ['THUMB_TIP', 'THUMB [1-4]'],
+      ['INDEX_FINGER_MCP', 'INDEX [5-8]'], ['INDEX_FINGER_PIP', 'INDEX [5-8]'], ['INDEX_FINGER_DIP', 'INDEX [5-8]'], ['INDEX_FINGER_TIP', 'INDEX [5-8]'],
+      ['MIDDLE_FINGER_MCP', 'MIDDLE [9-12]'], ['MIDDLE_FINGER_PIP', 'MIDDLE [9-12]'], ['MIDDLE_FINGER_DIP', 'MIDDLE [9-12]'], ['MIDDLE_FINGER_TIP', 'MIDDLE [9-12]'],
+      ['RING_FINGER_MCP', 'RING [13-16]'], ['RING_FINGER_PIP', 'RING [13-16]'], ['RING_FINGER_DIP', 'RING [13-16]'], ['RING_FINGER_TIP', 'RING [13-16]'],
+      ['PINKY_MCP', 'PINKY [17-20]'], ['PINKY_PIP', 'PINKY [17-20]'], ['PINKY_DIP', 'PINKY [17-20]'], ['PINKY_TIP', 'PINKY [17-20]']
+    ];
+    const CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[0,17],[17,18],[18,19],[19,20]
+    ];
+    // Base SVG coordinates (0..360)
+    const BASE_PTS = [
+      [180,320],
+      [135,295],[105,260],[82,222],[66,184],
+      [142,218],[132,165],[126,122],[122,82],
+      [176,208],[176,148],[176,102],[176,60],
+      [212,216],[220,160],[225,116],[229,76],
+      [246,232],[262,186],[272,152],[280,120]
+    ];
+    let selectedLM = 8;
+
+    function getCurrentPoints() {
+      const t = parseInt(document.getElementById('slPinch').value, 10) / 100; // 0 = open, 1 = pinched
+      const pts = BASE_PTS.map(p => [p[0], p[1]]);
+      // Move thumb tip (4), IP (3) and index tip (8), DIP (7) toward meeting point (108, 148)
+      const mx = 108, my = 148;
+      pts[4] = [pts[4][0] + (mx - pts[4][0]) * t * 0.94, pts[4][1] + (my - pts[4][1]) * t * 0.94];
+      pts[3] = [pts[3][0] + (mx - 12 - pts[3][0]) * t * 0.5, pts[3][1] + (my + 25 - pts[3][1]) * t * 0.5];
+      pts[8] = [pts[8][0] + (mx - pts[8][0]) * t * 0.94, pts[8][1] + (my - pts[8][1]) * t * 0.94];
+      pts[7] = [pts[7][0] + (mx + 8 - pts[7][0]) * t * 0.55, pts[7][1] + (my - 22 - pts[7][1]) * t * 0.55];
+      return pts;
+    }
+
+    function updateHandSim() {
+      const pts = getCurrentPoints();
+      const val = document.getElementById('slPinch').value;
+      document.getElementById('pinchFactorVal').textContent = val + '%';
+
+      const connG = document.getElementById('svgConnections');
+      connG.innerHTML = '';
+      CONNECTIONS.forEach(([a, b]) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', pts[a][0]); line.setAttribute('y1', pts[a][1]);
+        line.setAttribute('x2', pts[b][0]); line.setAttribute('y2', pts[b][1]);
+        connG.appendChild(line);
+      });
+
+      // Convert to 640x480 frame coordinates for Euclidean distance
+      const tx = Math.round((pts[4][0] / 360) * 640), ty = Math.round((pts[4][1] / 360) * 480);
+      const ix = Math.round((pts[8][0] / 360) * 640), iy = Math.round((pts[8][1] / 360) * 480);
+      const dist = Math.hypot(ix - tx, iy - ty);
+      const isPinch = dist < 40;
+
+      const pLine = document.getElementById('pinchLine');
+      pLine.setAttribute('x1', pts[4][0]); pLine.setAttribute('y1', pts[4][1]);
+      pLine.setAttribute('x2', pts[8][0]); pLine.setAttribute('y2', pts[8][1]);
+      pLine.setAttribute('stroke', isPinch ? '#059669' : '#DC2626');
+
+      const midC = document.getElementById('pinchMidCircle');
+      midC.setAttribute('cx', (pts[4][0] + pts[8][0]) / 2);
+      midC.setAttribute('cy', (pts[4][1] + pts[8][1]) / 2);
+      midC.style.display = isPinch ? 'block' : 'none';
+
+      const lmG = document.getElementById('svgLandmarks');
+      lmG.innerHTML = '';
+      pts.forEach(([x, y], id) => {
+        const isTip = (id === 4 || id === 8 || id === 12 || id === 16 || id === 20);
+        const isSel = (id === selectedLM);
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x); c.setAttribute('cy', y);
+        c.setAttribute('r', isSel ? 9 : (isTip ? 7 : 5.5));
+        c.setAttribute('fill', isSel ? '#0284C7' : (id === 4 || id === 8 ? (isPinch ? '#059669' : '#0EA5E9') : '#FFFFFF'));
+        c.setAttribute('stroke', isSel ? '#0F172A' : '#0284C7');
+        c.setAttribute('stroke-width', isSel ? 2.5 : 1.8);
+        c.setAttribute('class', 'lm-node');
+        c.addEventListener('click', () => { selectedLM = id; updateHandSim(); });
+        lmG.appendChild(c);
+
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', x + 10); lbl.setAttribute('y', y + 4);
+        lbl.setAttribute('font-size', '10.5');
+        lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lbl.setAttribute('fill', isSel ? '#0284C7' : '#334155');
+        lbl.setAttribute('font-weight', isSel ? '700' : '500');
+        lbl.textContent = id;
+        lmG.appendChild(lbl);
+      });
+
+      const badge = document.getElementById('pinchBadge');
+      badge.className = 'status-badge ' + (isPinch ? 'status-pinch' : 'status-open');
+      badge.textContent = isPinch ? 'PINCH DETECTED! (< 40px)' : 'OPEN (>= 40px)';
+      document.getElementById('distReadout').textContent = `Distance: ${dist.toFixed(1)} px`;
+
+      const nx = (pts[selectedLM][0] / 360).toFixed(3);
+      const ny = (pts[selectedLM][1] / 360).toFixed(3);
+      const px = Math.round((pts[selectedLM][0] / 360) * 640);
+      const py = Math.round((pts[selectedLM][1] / 360) * 480);
+      document.getElementById('lmName').textContent = `ID ${selectedLM} — ${LM_META[selectedLM][0]} (${LM_META[selectedLM][1]})`;
+      document.getElementById('lmNorm').textContent = `Normalized: lm.x = ${nx}, lm.y = ${ny}`;
+      document.getElementById('lmPixel').textContent = `Pixel: cx = int(${nx} * 640) = ${px}, cy = int(${ny} * 480) = ${py}`;
+
+      document.getElementById('mathFormula').textContent = `dist = math.sqrt((${ix} - ${tx})**2 + (${iy} - ${ty})**2) = ${dist.toFixed(1)} px`;
+      document.getElementById('mathAction').textContent = isPinch
+        ? (currentLang === 'th' ? 'Action: ตรวจพบ Pinch -> สั่ง pyautogui.click() / press("space")' : 'Action: Pinch triggered -> pyautogui.click() / press("space")')
+        : (currentLang === 'th' ? 'Action: รอสัญญาณ (ระยะห่างยัง >= 40 px)' : 'Action: Idle (distance >= 40 px)');
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+    document.querySelectorAll('[data-psm]').forEach(b => b.addEventListener('click', () => {
+      activePSM = b.dataset.psm;
+      document.querySelectorAll('[data-psm]').forEach(x => x.classList.toggle('active', x === b));
+      updateOCRSim();
+    }));
+    ['chkPre', 'chkThai', 'chkRegex'].forEach(id => document.getElementById(id).addEventListener('change', updateOCRSim));
+    document.getElementById('slPinch').addEventListener('input', updateHandSim);
+    document.getElementById('copy-ocr-btn').addEventListener('click', e => copyText(document.getElementById('ocrCodeBox').textContent, e.currentTarget));
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (el) copyText(el.textContent, btn);
+      });
+    });
+
+    try {
+      const saved = localStorage.getItem('cv_workshop_lang');
+      if (saved === 'th' || saved === 'en') currentLang = saved;
+    } catch (e) {}
+    setLanguage(currentLang);
+  </script>
+</body>
+</html>
